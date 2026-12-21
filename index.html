@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投稿全流程助手</title>
+<meta name="claude:search" content="給第一次投 AI 頂會的研究生用的網站，把投稿流程畫成一條地鐵路線：查規則、問細節、投稿前檢查、回覆審稿，每一站是一個工具。所有回答都附官方原文，AI 功能用使用者自己的 OpenRouter key。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap"></div></header>
+<main>
+<section class="band hero"><div class="wrap">
+  <h1>頂會投稿全流程助手</h1>
+  <p style="font-size:19px">給第一次投 AI 頂會的研究生。從查規則、問細節、送出前檢查，到收到審稿後寫 rebuttal，每一站都有一個工具，而且每個回答都看得到依據。</p>
+  <nav class="metro" aria-label="投稿流程">
+    <a class="stop" style="--c:var(--red)" href="https://xiaoce.me/venue-handbook/" target="_blank" rel="noopener"><b></b><strong>查規則</strong><span>速查手冊：6 個會議並排比較</span></a>
+    <a class="stop" style="--c:var(--blue)" href="search.html"><b></b><strong>問細節</strong><span>規則搜尋與 RAG 問答</span></a>
+    <a class="stop" style="--c:var(--amber)" href="checklist.html"><b></b><strong>投稿前</strong><span>逐條打勾的檢查清單</span></a>
+    <a class="stop" style="--c:var(--green)" href="rebuttal.html"><b></b><strong>收到審稿</strong><span>Rebuttal 檢查與 AI 改寫</span></a>
+    <a class="stop" style="--c:var(--violet)" href="#history"><b></b><strong>開發歷程</strong><span>每一站是怎麼做出來的</span></a>
+  </nav>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>為什麼要做這個</h2>
+  <div class="grid">
+    <div class="card"><span class="big" style="color:var(--red)">6</span><h3 style="margin-top:8px">個會議，規則很像又不太一樣</h3><p class="mute">NeurIPS 正文 9 頁、ICLR 附錄審稿人沒有義務看、ARR 要指定 service contributor。記錯一條就可能被 desk reject。</p></div>
+    <div class="card"><span class="big" style="color:var(--blue)">2 / 4</span><h3 style="margin-top:8px">我的 RAG 只答對一半</h3><p class="mute">第 7 週測了 4 題，2 題完全正確，另外 2 題就算拿到正確原文，模型還是讀錯。所以這裡每個回答都附原文。</p></div>
+    <div class="card"><span class="big" style="color:var(--green)">0</span><h3 style="margin-top:8px">個假數字才敢送出</h3><p class="mute">第 8 週讓 AI 反思兩輪改 rebuttal，它反而捏造了 F1 表和假網址。所以 AI 改寫完，還要再被規則檢查一次。</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>四個工具</h2>
+  <div class="grid">
+    <a class="card" style="background:var(--bg);text-decoration:none;color:var(--ink)" href="https://xiaoce.me/venue-handbook/"><h3><span class="dot" style="--c:var(--red)"></span>速查手冊</h3><p class="mute">132 條規定，每條附官方原文。建置時程式會把原文和官方文件逐字比對，對不上就不產生網站。</p></a>
+    <a class="card" style="background:var(--bg);text-decoration:none;color:var(--ink)" href="search.html"><h3><span class="dot" style="--c:var(--blue)"></span>規則搜尋與 RAG 問答</h3><p class="mute">三個資料庫：132 條規定、12 份官方文件全文（514 段）、RAG 課程筆記。BM25 找前 5 筆，AI 只能根據這 5 筆回答。</p></a>
+    <a class="card" style="background:var(--bg);text-decoration:none;color:var(--ink)" href="checklist.html"><h3><span class="dot" style="--c:var(--amber)"></span>投稿前檢查清單</h3><p class="mute">選會議，規定變成可以打勾的清單，有進度條，打勾會記在瀏覽器裡。</p></a>
+    <a class="card" style="background:var(--bg);text-decoration:none;color:var(--ink)" href="rebuttal.html"><h3><span class="dot" style="--c:var(--green)"></span>Rebuttal 檢查器</h3><p class="mute">逐點檢查漏回、防衛語氣、過度承諾、沒依據的數字。AI 審稿人回饋和改寫用第 8 週的 v2 prompt。</p></a>
+  </div>
+  <p class="note" style="margin-top:18px">AI 功能需要你自己的 OpenRouter key（右上角「AI 設定」）。key 只存在你的瀏覽器，網站和 GitHub 上都沒有任何 key。沒有 key 時，搜尋、清單和規則檢查都能正常使用。</p>
+</div></section>
+
+<section class="band" id="history"><div class="wrap">
+  <h2>開發歷程：每一站都是踩過坑才長成這樣</h2>
+  <div class="tl">
+    <div style="--c:var(--violet)"><h3>第 4 週　Prompt 設計</h3><p class="mute">設計投稿相關的 prompt，並拿同一個 prompt 給不同模型比較。開始注意到：AI 講得很有自信，不代表是對的。</p></div>
+    <div style="--c:var(--green)"><h3>第 6 週　Reviewer 2 審稿模擬與 Rebuttal 教練</h3><p class="mute">只貼摘要時，審稿人批評「沒寫超參數」，其實是它沒看到全文。改成讀全文後超過 Groq 每分鐘 8K tokens（413 錯誤），改用 OpenRouter。教練一度捏造消融表，加上【待補】規則才擋住。</p></div>
+    <div style="--c:var(--blue)"><h3>第 7 週　投稿規則 RAG 小幫手</h3><p class="mute">切塊後看不出是哪個會議，每段補上文件名稱、加上「限定會議」過濾。4 題答對 2 題，介面因此一定要列出檢索到的原文。這就是本站「規則搜尋」的前身。</p></div>
+    <div style="--c:var(--green)"><h3>第 8 週　Reflection 反思修改器</h3><p class="mute">v1 跑 2 輪反而捏造 F1、p 值和假 GitHub 網址。v2 讓審稿人接受【待補】、禁止作者新增數字。本站 Rebuttal 檢查器的規則，就是這些錯誤整理出來的。</p></div>
+    <div style="--c:var(--red)"><h3>第 9 週　速查手冊與 CLAUDE.md</h3><p class="mute">把「不能捏造」寫成程式：原文對不上就不建置。請沒看過專案的 AI 只讀規則就新增 EMNLP，再依它回報的 7 個不清楚的地方改成 v2。</p></div>
+    <div style="--c:var(--violet)"><h3>第 10 週　RAG LLM Wiki</h3><p class="mute">先討論再生成，46 條重點都附原文。本站的「課程筆記」資料庫就是這份 Wiki。</p></div>
+    <div style="--c:var(--amber)"><h3>期末　整合成一條路線</h3><p class="mute">把分散在 Colab 的工具搬到網頁：不用安裝、打開就能用。LLM 改成使用者自帶 key，從瀏覽器直接呼叫。</p></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap split">
+  <div><h2>設計取捨</h2><p>搜尋和規則檢查都不用 AI，結果每次一樣、可以核對；AI 只負責整理和改寫，而且它的輸出一定會再被檢查。寧可回答不夠完整，也不要出現假數據。</p></div>
+  <div><h2>目前的限制</h2><p>規定要手動更新；中文問題搜英文全文靠關鍵字對照，問法太口語時可能找不到；免費模型每次可能不同，同一個問題答案會變；Rebuttal 規則只認得常見的寫法。</p></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">陽明交大 114950007 百川二 蕭群恩｜生成式 AI 課程期末專案｜原始碼：<a href="https://github.com/xiao-0001/paper-copilot">github.com/xiao-0001/paper-copilot</a></div></footer>
+<script src="assets/common.js"></script>
+</body>
+</html>

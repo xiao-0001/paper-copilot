@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebuttal 檢查器</title>
+<meta name="claude:search" content="貼上審稿意見和自己的 rebuttal 草稿，網頁逐點檢查有沒有漏回、語氣太防衛、把沒做的事寫成已完成、出現沒有依據的新數字。設定 OpenRouter key 後，可以請 AI 審稿人給回饋並改寫，改寫結果會再被同一套規則檢查一次。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap"></div></header>
+<main>
+<section class="band hero"><div class="wrap">
+  <p class="tag c" style="--c:var(--green)">第四站 收到審稿後</p>
+  <h1>送出 rebuttal 前，先讓它被挑一次</h1>
+  <p>貼上審稿意見和你的草稿。網頁會先用固定規則檢查，結果每次都一樣；有設定 key 的話，還可以請 AI 審稿人給回饋，再請 AI 改寫。AI 改寫的版本也會被同一套規則再檢查一次。</p>
+  <div class="split">
+    <div><label for="review">審稿意見（用 W1、W2… 或 Q1… 標號）</label><textarea id="review"></textarea></div>
+    <div><label for="draft">你的 rebuttal 草稿（每點用同樣的標號開頭）</label><textarea id="draft"></textarea></div>
+  </div>
+  <p class="note">預先填好的是範例：《Attention Is All You Need》的模擬審稿意見，和一份故意寫得很防衛的草稿。</p>
+  <div class="row" style="margin-top:8px"><button id="check" type="button">規則檢查</button><button id="aiRev" class="ghost" type="button">AI 審稿人回饋</button><button id="aiFix" class="ghost" type="button">AI 改寫並再檢查</button></div>
+  <p class="note" id="keyNote" style="margin-top:10px"></p>
+</div></section>
+<section class="band"><div class="wrap">
+  <div class="split"><div class="card"><span class="big" id="sAns">–</span><p class="mute" style="margin:6px 0 0">點已回應</p></div><div class="card"><span class="big" id="sFlag">–</span><p class="mute" style="margin:6px 0 0">個需要注意的地方</p></div></div>
+  <h2 style="margin-top:32px">逐點檢查</h2>
+  <div id="out"></div>
+  <div id="aiOut"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">規則來自我第 8 週做 Reflection 反思修改器時，AI 實際犯過的錯：把沒做的實驗寫成「已新增」、捏造 F1 分數和網址、語氣太防衛。</div></footer>
+<script src="assets/common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const EX_REVIEW = `W1. 超參數與架構配置的論證不夠充分：雖然 Table 3 提供了一些消融實驗，但對於核心超參數（如 N=6 層、h=8 個注意力頭）的選擇，論文僅展示了少量變體，缺乏更系統性的搜索。
+W2. 泛化能力的實證範圍過窄：除了英語句法解析外，未在其他類型的任務上驗證，很難支撐「泛化能力強」的結論。
+W3. 推理階段的序列化瓶頸未深入討論：decoder 的自回歸生成仍是序列化的，論文對推理延遲著墨甚少。
+W4. 缺失的附錄與可解釋性主張：第 4 節提到在附錄中討論 attention 分佈，但提供的文本中沒有附錄內容，可解釋性的主張缺乏證據。
+整體分數：4（Borderline accept）`;
+const EX_DRAFT = `W1：我們在 Table 3 已經做了 head 數量和層數的消融實驗，審稿人可能沒有注意到。
+W2：我們同意只有句法解析一個額外任務，未來會補做其他任務。
+W3：推理速度不是本篇的重點。
+W4：附錄其實有在 arXiv 版本中，在 References 之後。`;
+$("review").value = store.get("rb_review", EX_REVIEW);
+$("draft").value = store.get("rb_draft", EX_DRAFT);
+
+const RULES = [
+  { c: "#e6261f", name: "語氣太防衛", re: /審稿人(可能)?沒有?注意到|不是本篇的?重點|不是重點|其實|顯然|審稿人誤解|根本|完全錯誤|did not notice|obviously|clearly|misunderstood|not the focus/gi,
+    tip: "先感謝或承認，再說明。把「審稿人沒注意到」改成「感謝提醒，我們會在 X 節更清楚說明」。" },
+  { c: "#ff6a00", name: "可能過度承諾", re: /已經?(完成|新增|加入|補充|補上|增加)|已在[^，。]{0,12}(加入|補|完成)|we have (added|conducted|included|completed)/gi,
+    tip: "rebuttal 期間通常來不及做完。還沒做的事寫成「我們將會……」，需要數據的地方寫【待補：…】。" },
+  { c: "#7a3cff", name: "沒有具體承諾", re: /未來會|之後會|future work|將來/gi,
+    tip: "說清楚會在哪裡補、補什麼，例如「最終版會在附錄補上 X 實驗（【待補：結果】）」。" },
+];
+const NUM = /\d+(?:\.\d+)?\s*(?:%|ms|BLEU|F1|×|x|倍|秒|GB)|p\s*<\s*0?\.\d+|https?:\/\/\S+|A100|H100|V100/gi;
+const LABEL = /^\s*((?:W|Q|C|R)\s*\d+)/gim;
+
+function points(review) { return [...new Set([...review.matchAll(LABEL)].map(m => m[1].replace(/\s/g, "").toUpperCase()))]; }
+function parts(draft) {
+  const out = {}, ms = [...draft.matchAll(LABEL)];
+  ms.forEach((m, i) => { out[m[1].replace(/\s/g, "").toUpperCase()] = draft.slice(m.index + m[0].length, ms[i + 1]?.index ?? draft.length).replace(/^[\s:：.、]+/, "").trim(); });
+  return out;
+}
+function analyze(review, draft) {
+  const ps = points(review), dp = parts(draft), res = [];
+  let flags = 0, answered = 0;
+  for (const p of ps) {
+    const t = dp[p], items = [];
+    if (!t) { items.push({ c: "#e6261f", name: "沒有回應", tip: "審稿意見有這一點，草稿裡找不到對應的段落。" }); flags++; res.push({ p, t: "", items }); continue; }
+    answered++;
+    for (const r of RULES) { const hits = [...new Set(t.match(r.re) || [])]; if (hits.length) { items.push({ ...r, hits }); flags++; } }
+    const nums = [...new Set((t.match(NUM) || []).filter(n => !review.includes(n.trim())))];
+    if (nums.length && !t.includes("待補")) { items.push({ c: "#0a5cff", name: "新的數字或網址", hits: nums, tip: "審稿意見裡沒有這些數字。請確認真的有實驗結果；還沒有的話改成【待補：…】。" }); flags++; }
+    if (t.replace(/\s/g, "").length < 25) { items.push({ c: "#5b6470", name: "回應太短", tip: "一兩句話通常說服不了審稿人：承認問題、說明會怎麼處理、標出位置。" }); flags++; }
+    if (!/感謝|謝謝|同意|thank|agree/i.test(t)) items.push({ c: "#00a05a", name: "可以加一句感謝或承認", tip: "不算錯，但先承認對方的觀點，語氣會好很多。", soft: true });
+    res.push({ p, t, items });
+  }
+  return { ps, res, flags, answered };
+}
+function hlText(t, items) {
+  let s = esc(t);
+  for (const it of items) for (const h of it.hits || []) s = s.split(esc(h)).join(`<mark>${esc(h)}</mark>`);
+  return s;
+}
+function render(a, target, title) {
+  const html = a.res.map(r => `<div class="rule" style="--c:${r.items.some(i => !i.soft) ? "#e6261f" : "var(--green)"}">
+    <strong>${esc(r.p)}</strong> <span class="tag">${r.t ? (r.items.some(i => !i.soft) ? "需要修改" : "看起來沒問題") : "沒有回應"}</span>
+    ${r.t ? `<p style="margin:8px 0">${hlText(r.t, r.items)}</p>` : ""}
+    ${r.items.map(i => `<div class="flag" style="--c:${i.c}"><strong>${esc(i.name)}</strong>${i.hits ? "：" + i.hits.map(esc).join("、") : ""}<br><span class="small">${esc(i.tip)}</span></div>`).join("")}
+  </div>`).join("");
+  return (title ? `<h2 style="margin-top:32px">${title}</h2>` : "") + (a.ps.length ? html : `<p class="mute">審稿意見裡找不到 W1、Q1 這類標號。請在每一點前面加上標號。</p>`);
+}
+function check() {
+  store.set("rb_review", $("review").value); store.set("rb_draft", $("draft").value);
+  const a = analyze($("review").value, $("draft").value);
+  $("sAns").textContent = `${a.answered} / ${a.ps.length}`; $("sFlag").textContent = a.flags;
+  $("out").innerHTML = render(a);
+  return a;
+}
+function sync() {
+  $("aiRev").disabled = $("aiFix").disabled = false;
+  $("keyNote").innerHTML = hasKey() ? "AI 用的是第 8 週改良過的 v2 prompt：接受【待補】、不准新增數字和網址。" : `AI 功能需要你自己的 OpenRouter key：<a href="#" id="setKey">設定</a>。沒有 key 也可以用規則檢查。`;
+  $("setKey")?.addEventListener("click", e => { e.preventDefault(); openAI(); });
+}
+document.addEventListener("ai-change", sync);
+
+const REVIEWER = `你是寫下這份審稿意見的審稿人，現在要讀作者的 rebuttal。請用台灣習慣的繁體中文回覆，簡潔具體。
+請依序輸出：
+1. 逐點檢查：每個缺點（W1、W2……）的回應屬於「已回應」「部分回應」「沒回應」哪一種，並用一句話說明原因。
+2. 語氣問題：指出防衛、敷衍或答非所問的句子。
+3. 修改建議：條列具體怎麼改。
+4. 最後一行寫：「讀完這份 rebuttal，我會：提高分數」或「讀完這份 rebuttal，我會：維持分數」。
+補充規則：
+5. rebuttal 期間通常來不及做完新實驗。作者用「【待補：…】」標出之後會補的數據，是誠實的正確做法，不要因此判定為敷衍。
+6. 如果 rebuttal 出現審稿意見和原本草稿裡都沒有的數字、表格、網址，或寫「已補充」「已新增」某個實驗或章節，請另列「可疑內容」。`;
+const AUTHOR = `你是論文作者，要根據審稿意見和審稿人對 rebuttal 的回饋，改寫 rebuttal。請用台灣習慣的繁體中文。
+規則：
+1. 逐點回應每個缺點（W1、W2……），每點用「W1：」這樣的標號開頭，先感謝或承認，再說明。
+2. 語氣禮貌、不防衛，不說「審稿人沒注意到」「不是本篇重點」這類話。
+3. 只能使用審稿意見和原本 rebuttal 裡已有的事實。需要新數據的地方寫「【待補：要補什麼】」。
+4. 還沒做的實驗或修改，只能寫成「我們將會……」，不可以寫「已補充」「已新增」「已加入」。
+5. 不可以新增任何數字、表格數值、網址或硬體規格。
+6. 只輸出改好的 rebuttal，不要附加說明。`;
+let lastFeedback = "";
+async function ai(btn, fn) {
+  if (!hasKey()) return openAI();
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "AI 處理中…";
+  try { await fn(); } catch (e) { $("aiOut").innerHTML = `<div class="ai"><h4>沒有成功</h4>${esc(e.message)}</div>`; }
+  btn.disabled = false; btn.textContent = old;
+}
+const userMsg = () => `【審稿意見】\n${$("review").value}\n\n【作者的 rebuttal】\n${$("draft").value}`;
+$("aiRev").onclick = () => ai($("aiRev"), async () => {
+  const { text, model } = await askAI(REVIEWER, userMsg());
+  lastFeedback = text;
+  $("aiOut").innerHTML = `<h2 style="margin-top:32px">AI 審稿人的回饋</h2><div class="ai"><h4>${esc(model)}</h4>${esc(text)}</div>`;
+});
+$("aiFix").onclick = () => ai($("aiFix"), async () => {
+  if (!lastFeedback) { const r = await askAI(REVIEWER, userMsg()); lastFeedback = r.text; }
+  const { text, model } = await askAI(AUTHOR, `${userMsg()}\n\n【審稿人對 rebuttal 的回饋】\n${lastFeedback}`);
+  const a = analyze($("review").value, text);
+  $("aiOut").innerHTML = `<h2 style="margin-top:32px">AI 審稿人的回饋</h2><div class="ai">${esc(lastFeedback)}</div>
+    <h2 style="margin-top:32px">AI 改寫的版本</h2><div class="ai"><h4>${esc(model)}</h4>${esc(text)}</div>
+    <p><button id="useIt" class="ghost" type="button">把改寫版放進草稿欄</button></p>
+    ${render(a, null, `用同一套規則檢查 AI 的版本：${a.answered} / ${a.ps.length} 點有回應，${a.flags} 個要注意`)}`;
+  $("useIt").onclick = () => { $("draft").value = text; check(); scrollTo({ top: 0, behavior: "smooth" }); };
+});
+$("check").onclick = check;
+sync(); check();
+}
+</script>
+</body>
+</html>

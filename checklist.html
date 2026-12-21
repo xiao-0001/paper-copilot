@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投稿前檢查清單</title>
+<meta name="claude:search" content="選一個 AI 頂會，把它的官方投稿規定變成可以打勾的投稿前檢查清單，依頁數、匿名、附錄、LLM 規定、rebuttal 分組，有進度條，打勾會記在瀏覽器裡，可以複製還沒完成的項目。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap"></div></header>
+<main>
+<section class="band hero"><div class="wrap">
+  <p class="tag c" style="--c:#c98a00">第三站 投稿前</p>
+  <h1>送出前，逐條打勾</h1>
+  <p>選你要投的會議，官方規定會變成檢查清單。打勾會記在這個瀏覽器裡，下次打開還在。</p>
+  <div class="row">
+    <div><label for="venue">要投的會議</label><select id="venue"></select></div>
+    <button id="copy" class="ghost" type="button">複製還沒完成的項目</button>
+    <button id="reset" class="ghost" type="button">全部取消</button>
+  </div>
+  <div style="margin-top:22px" class="row"><div style="flex:1 1 100%"><div class="row" style="align-items:baseline"><span class="big" id="pct">0%</span><span class="mute" id="pctText"></span></div><div class="bar" style="margin-top:10px"><i id="barFill" style="width:0"></i></div></div></div>
+</div></section>
+<section class="band"><div class="wrap split" id="out"></div></section>
+</main>
+<footer class="band"><div class="wrap">清單內容來自<a href="https://xiaoce.me/venue-handbook/">頂會投稿速查手冊</a>，每條都可以展開官方原文。</div></footer>
+<script src="data/rules.js"></script>
+<script src="assets/common.js"></script>
+<script>
+{
+const D = window.DATA, $ = id => document.getElementById(id);
+$("venue").innerHTML = D.venues.map(v => `<option value="${v.id}">${esc(v.name)}（${esc(v.edition)}）</option>`).join("");
+$("venue").value = store.get("cl_venue", "neurips");
+const key = () => "cl_" + $("venue").value;
+const load = () => { try { return JSON.parse(store.get(key(), "[]")); } catch { return []; } };
+function render() {
+  const v = $("venue").value, done = new Set(load());
+  const rules = D.rules.map((r, i) => ({ ...r, i })).filter(r => r.v === v && r.quote);
+  $("out").innerHTML = Object.entries(D.sections).map(([k, t]) => {
+    const rs = rules.filter(r => r.s === k);
+    if (!rs.length) return "";
+    return `<div class="card"><h3><span class="dot" style="--c:${COLORS[v]}"></span>${esc(t)}</h3>${rs.map(r => `
+      <label class="check${done.has(r.i) ? " done" : ""}"><input type="checkbox" data-i="${r.i}"${done.has(r.i) ? " checked" : ""}>
+      <span>${esc(r.zh)}<details><summary class="note">官方原文</summary><blockquote class="note">${esc(r.quote)}</blockquote></details></span></label>`).join("")}</div>`;
+  }).join("");
+  const n = rules.length, d = rules.filter(r => done.has(r.i)).length, p = n ? Math.round(d / n * 100) : 0;
+  $("pct").textContent = p + "%"; $("pctText").textContent = `${d} / ${n} 項已確認`; $("barFill").style.width = p + "%";
+  store.set("cl_venue", v);
+}
+$("out").addEventListener("change", e => {
+  const i = +e.target.dataset.i, s = new Set(load());
+  e.target.checked ? s.add(i) : s.delete(i);
+  store.set(key(), JSON.stringify([...s])); render();
+});
+$("venue").onchange = render;
+$("reset").onclick = () => { store.set(key(), "[]"); render(); };
+$("copy").onclick = async () => {
+  const done = new Set(load()), v = $("venue").value;
+  const left = D.rules.map((r, i) => ({ ...r, i })).filter(r => r.v === v && r.quote && !done.has(r.i)).map(r => "[ ] " + r.zh).join("\n");
+  try { await navigator.clipboard.writeText(left || "全部完成"); $("copy").textContent = "已複製"; } catch { $("copy").textContent = "瀏覽器不允許複製"; }
+  setTimeout(() => $("copy").textContent = "複製還沒完成的項目", 1500);
+};
+render();
+}
+</script>
+</body>
+</html>

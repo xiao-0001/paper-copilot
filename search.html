@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投稿規則搜尋</title>
+<meta name="claude:search" content="在 6 個 AI 頂會的 132 條官方投稿規定、12 份官方文件全文和 RAG 課程筆記裡用 BM25 搜尋，可限定會議與主題，每條結果附官方原文。設定自己的 OpenRouter key 後，可以請 AI 只根據找到的原文回答，像一個看得到依據的 RAG 問答。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap"></div></header>
+<main>
+<section class="band hero" style="--c:var(--blue)"><div class="wrap">
+  <p class="tag c" style="--c:var(--blue)">第二站 寫作中</p>
+  <h1>用問的，查投稿規定</h1>
+  <p>三個資料庫可以切換：132 條整理好的規定最精準；12 份官方文件全文切成 514 段，找得到整理時沒收的細節；課程筆記可以問 RAG 本身的概念。搜尋用 BM25 排序，結果都附原文；想要整理好的回答，再請 AI 只根據前 5 筆回答。</p>
+  <form id="f" class="row" autocomplete="off">
+    <div style="flex:3 1 320px"><label for="q">你的問題</label><input id="q" placeholder="例如：NeurIPS 正文最多幾頁？附錄算不算？"></div>
+    <div><label for="corpus">資料庫</label><select id="corpus"><option value="rules">整理好的規定（132 條）</option><option value="chunks">官方文件全文（514 段）</option><option value="notes">課程筆記：RAG 概念</option></select></div>
+    <div><label for="venue">限定會議</label><select id="venue"><option value="">全部會議</option></select></div>
+    <div><label for="sec">主題</label><select id="sec"><option value="">全部主題</option></select></div>
+    <button type="submit">搜尋</button>
+  </form>
+  <p class="small" style="margin-top:12px" id="ex">試試看：</p>
+</div></section>
+<section class="band"><div class="wrap">
+  <div id="aiBox"></div>
+  <div class="row" style="align-items:center"><h2 id="count" style="margin:0">搜尋結果</h2><button id="askBtn" type="button" style="flex:0 0 auto">請 AI 根據這些原文回答</button></div>
+  <p class="note" id="keyNote"></p>
+  <div id="out"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">資料來自<a href="https://xiaoce.me/venue-handbook/">頂會投稿速查手冊</a>，每條原文都經過自動比對官方文件。規定可能更新，投稿前請以官網為準。</div></footer>
+<script src="data/rules.js"></script>
+<script src="assets/common.js"></script>
+<script>
+{
+const D = window.DATA, V = Object.fromEntries(D.venues.map(v => [v.id, v]));
+const $ = id => document.getElementById(id);
+$("venue").innerHTML += D.venues.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join("");
+$("sec").innerHTML += Object.entries(D.sections).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("");
+const EXAMPLES = ["什麼是 chunking？", "NeurIPS 正文最多幾頁？", "可以先放 arXiv 嗎？", "用 ChatGPT 寫論文要揭露嗎？", "rebuttal 可以放新實驗嗎？", "ICLR 的附錄審稿人會看嗎？"];
+$("ex").innerHTML += EXAMPLES.map(e => ` <a href="#" data-q="${esc(e)}">${esc(e)}</a>`).join("　");
+$("ex").onclick = e => { const q = e.target.dataset.q; if (q) { e.preventDefault(); $("q").value = q; if (/chunking|RAG/i.test(q)) $("corpus").value = "notes"; else if ($("corpus").value === "notes") $("corpus").value = "rules"; run(); } };
+
+// 主題同義詞：問題裡出現這些詞，就加權對應主題
+const SYN = { pages: ["頁", "page", "頁數", "格式", "字體", "template", "camera"], anonymity: ["匿名", "arxiv", "預印本", "preprint", "雙盲", "anonym", "社群", "twitter"],
+  appendix: ["附錄", "appendix", "補充", "supplement"], llm: ["llm", "chatgpt", "ai", "生成式", "gpt", "語言模型", "揭露"],
+  rebuttal: ["rebuttal", "回覆", "答辯", "作者回應", "response", "新實驗", "連結"], special: ["特有", "特別", "reciprocal", "審稿義務", "checklist"] };
+// 中文問題常見詞 → 英文原文會用的詞（全文資料庫是英文）
+const ZH2EN = { "頁": "page pages limit", "附錄": "appendix appendices supplementary", "匿名": "anonymous anonymity anonymized", "預印本": "arxiv preprint", "arxiv": "arxiv preprint",
+  "審稿": "reviewer review", "揭露": "disclose disclosure", "chatgpt": "llm language model", "ai": "llm generative", "rebuttal": "rebuttal response", "回覆": "rebuttal response author",
+  "新實驗": "new experiments results", "連結": "link links url", "截止": "deadline", "格式": "format style template", "字數": "words length", "補充": "supplementary", "引用": "citation references", "倫理": "ethics", "checklist": "checklist" };
+const VSYN = { "acl-arr": ["acl", "arr"], neurips: ["neurips", "nips"], iclr: ["iclr"], icml: ["icml"], cvpr: ["cvpr"], emnlp: ["emnlp"] };
+const STOP = new Set(["的", "嗎", "可以", "什麼", "怎麼", "多少", "the", "a", "an", "of", "to", "is", "and", "in", "for", "be", "are", "or", "on", "要", "是", "有"]);
+function terms(q) {
+  q = q.toLowerCase();
+  let extra = Object.entries(ZH2EN).filter(([k]) => q.includes(k)).map(([, v]) => v).join(" ");
+  const en = (q + " " + extra).match(/[a-z0-9.]+/g) || [];
+  const zh = (q.match(/[\u4e00-\u9fff]+/g) || []).flatMap(w => w.length < 2 ? [w] : [...Array(w.length - 1)].map((_, i) => w.slice(i, i + 2)));
+  return [...new Set([...en, ...zh])].filter(t => !STOP.has(t));
+}
+const CORPUS = {
+  rules: D.rules.map(r => ({ ...r, text: r.zh + " " + r.quote })),
+  chunks: D.chunks.map(c => ({ ...c, text: c.t })),
+  notes: D.notes.map(n => ({ ...n, text: n.page + " " + n.zh + " " + n.quote })),
+};
+// BM25：k1=1.2, b=0.75
+const IDX = {};
+for (const [k, items] of Object.entries(CORPUS)) {
+  const df = {}, lens = items.map(it => it.text.length);
+  items.forEach(it => { it.low = it.text.toLowerCase(); });
+  IDX[k] = { avg: lens.reduce((a, b) => a + b, 0) / items.length, df, N: items.length };
+}
+function bm25(k, it, ts) {
+  const ix = IDX[k]; let sc = 0;
+  for (const t of ts) {
+    if (ix.df[t] === undefined) ix.df[t] = CORPUS[k].filter(x => x.low.includes(t)).length;
+    const df = ix.df[t]; if (!df) continue;
+    const tf = it.low.split(t).length - 1; if (!tf) continue;
+    const idf = Math.log(1 + (ix.N - df + 0.5) / (df + 0.5));
+    sc += idf * tf * 2.2 / (tf + 1.2 * (0.25 + 0.75 * it.text.length / ix.avg));
+  }
+  return sc;
+}
+function search(q, venue, sec) {
+  const k = $("corpus").value || "rules", ts = terms(q), ql = q.toLowerCase();
+  const vHint = venue || Object.keys(VSYN).find(v => VSYN[v].some(w => new RegExp(`\\b${w}\\b`).test(ql))) || "";
+  const secHit = Object.keys(SYN).filter(s => SYN[s].some(w => ql.includes(w)));
+  return CORPUS[k].map(it => {
+    if (k !== "notes" && venue && it.v !== venue) return null;
+    if (k === "rules" && sec && it.s !== sec) return null;
+    let sc = bm25(k, it, ts);
+    if (!sc && q) return null;
+    if (k === "rules" && secHit.includes(it.s)) sc += 1.5;
+    if (k !== "notes" && vHint && it.v === vHint) sc += 2;
+    return { it, sc };
+  }).filter(Boolean).sort((a, b) => b.sc - a.sc);
+}
+function hl(text, ts) {
+  let s = esc(text);
+  for (const t of ts.filter(t => t.length > 1).sort((a, b) => b.length - a.length)) s = s.replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`);
+  return s;
+}
+let current = [];
+function card(r, ts, i) {
+  const k = $("corpus").value || "rules", n = `#${i} `;
+  if (k === "chunks") return `<article class="rule" style="--c:${COLORS[r.v]}">
+    <span class="tag c" style="--c:${COLORS[r.v]}">${n}${esc(V[r.v].name)}</span><span class="tag">${esc(r.doc)}</span>
+    <div style="margin-top:8px;font-size:15px;line-height:1.6;white-space:pre-line">${hl(r.t, ts)}</div>
+    <p class="note" style="margin:6px 0 0"><a href="${esc(r.url)}" target="_blank" rel="noopener">官方出處</a></p></article>`;
+  if (k === "notes") return `<article class="rule" style="--c:var(--violet)">
+    <span class="tag c" style="--c:var(--violet)">${n}課程筆記</span><span class="tag">${esc(r.page)}</span>
+    <div style="margin-top:6px;font-size:17px">${hl(r.zh, ts)}</div>
+    <details><summary>原文（${esc(r.src)}）</summary><blockquote>${esc(r.quote)}</blockquote></details>
+    <p class="note" style="margin:6px 0 0"><a href="https://github.com/xiao-0001/rag-wiki/blob/main/wiki/${esc(r.slug)}.md" target="_blank" rel="noopener">Wiki 頁面</a></p></article>`;
+  return `<article class="rule" style="--c:${COLORS[r.v]}">
+    <span class="tag c" style="--c:${COLORS[r.v]}">${n}${esc(V[r.v].name)}</span><span class="tag">${esc(D.sections[r.s])}</span>
+    <div style="margin-top:6px;font-size:17px">${hl(r.zh, ts)}</div>
+    <details><summary>官方原文</summary><blockquote>${esc(r.quote) || "（官方文件沒有寫到）"}${r.url ? `<br><a href="${esc(r.url)}" target="_blank" rel="noopener">出處</a>` : ""}</blockquote></details>
+  </article>`;
+}
+function run() {
+  const q = $("q").value.trim(), ts = terms(q);
+  current = search(q, $("venue").value, $("sec").value).slice(0, 10).map(x => x.it);
+  $("count").textContent = current.length ? `找到 ${current.length} 筆相關資料` : "沒有找到相關資料";
+  $("out").innerHTML = current.map((r, i) => card(r, ts, i + 1)).join("") || `<p class="mute">換個說法試試，或換一個資料庫。官方全文是英文，用英文關鍵字會更準。</p>`;
+  $("aiBox").innerHTML = "";
+  $("sec").disabled = $("corpus").value !== "rules"; $("venue").disabled = $("corpus").value === "notes";
+  sync();
+}
+function sync() {
+  $("askBtn").disabled = !current.length;
+  $("keyNote").innerHTML = hasKey() ? "AI 只會拿到上面排名前 5 筆資料，回答時必須標出用了第幾筆。" : `AI 回答需要你自己的 OpenRouter key：<a href="#" id="setKey">設定</a>。沒有 key 也可以直接看上面的原文。`;
+  $("setKey")?.addEventListener("click", e => { e.preventDefault(); openAI(); });
+}
+document.addEventListener("ai-change", sync);
+$("f").onsubmit = e => { e.preventDefault(); run(); };
+$("corpus").onchange = run;
+
+const SYSTEM = `你是實驗室裡熟悉投稿規則的學姊，用台灣習慣的繁體中文回答。
+規則：
+1. 只能根據使用者提供的「資料」回答，不可以用自己的知識補充。
+2. 每個重點後面標出依據，例如（#2 NeurIPS）。
+3. 不同會議的規定不可以混在一起，也不可以拿 A 會議的規定回答 B 會議的問題。
+4. 資料裡找不到答案時，直接說「我手上的資料沒有寫到這件事」，不要猜。
+5. 原文說 should 就寫「應該」，說 may 就寫「可以」，不要講得比原文更肯定。
+6. 先給一句結論，再列細節，總長度不超過 250 字。`;
+$("askBtn").onclick = async () => {
+  if (!hasKey()) return openAI();
+  const top = current.slice(0, 5);
+  const k = $("corpus").value;
+  const ctx = top.map((r, i) => k === "chunks" ? `#${i + 1}（${V[r.v].name}｜${r.doc}）\n${r.t}`
+    : k === "notes" ? `#${i + 1}（課程筆記｜${r.page}）\n中文：${r.zh}\n原文：${r.quote}`
+    : `#${i + 1}（${V[r.v].name}｜${D.sections[r.s]}）\n中文：${r.zh}\n原文：${r.quote}`).join("\n\n");
+  $("askBtn").disabled = true;
+  $("aiBox").innerHTML = `<div class="ai"><h4>AI 回答中…</h4>正在把 ${top.length} 條規定交給模型。</div>`;
+  try {
+    const { text, model } = await askAI(SYSTEM, `資料：\n${ctx}\n\n問題：${$("q").value.trim() || "請整理這些規定的重點"}`);
+    $("aiBox").innerHTML = `<div class="ai"><h4>AI 回答（${esc(model)}）</h4>${esc(text)}<p class="note" style="margin-top:12px">AI 只看了下面 #1～#${top.length} 條。它還是可能讀錯，請點開原文核對。</p></div>`;
+  } catch (err) {
+    $("aiBox").innerHTML = `<div class="ai"><h4>沒有成功</h4>${esc(err.message)}</div>`;
+  }
+  $("askBtn").disabled = false;
+};
+$("q").value = "NeurIPS 正文最多幾頁？附錄算不算？";
+run();
+}
+</script>
+</body>
+</html>
