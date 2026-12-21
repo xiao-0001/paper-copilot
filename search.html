@@ -6,7 +6,7 @@
 <title>投稿規則搜尋</title>
 <meta name="claude:search" content="在 AI 頂會的官方投稿規定、官方文件全文、審稿人指南和 RAG 課程筆記裡，用 BM25 和向量 embedding 混合檢索，可限定會議與主題，每條結果附官方原文。設定自己的 OpenRouter key 後，可以請 AI 只根據找到的原文回答，像一個看得到依據的 RAG 問答。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
 <header class="top"><div class="wrap"></div></header>
@@ -17,13 +17,14 @@
   <p class="lead">輸入問題，找出相關規定。想要整理好的答案，再請 AI 只根據前 5 筆回答。</p>
   <form id="f" class="row" autocomplete="off">
     <div style="flex:3 1 320px"><label for="q">你的問題</label><input id="q" placeholder="例如：NeurIPS 正文最多幾頁？附錄算不算？"></div>
-    <div><label for="corpus">資料庫</label><select id="corpus"><option value="rules">投稿規定（精簡）</option><option value="all">全部資料庫</option><option value="chunks">官方文件全文</option><option value="notes">RAG 課程筆記</option></select></div>
+    <select id="corpus" hidden><option value="docs">投稿規定</option></select>
     <div><label for="venue">限定會議</label><select id="venue"><option value="">全部會議</option></select></div>
     <div><label for="sec">主題</label><select id="sec"><option value="">全部主題</option></select></div>
     <button type="submit">搜尋</button>
     <button type="button" class="ghost" id="rewriteBtn">AI 改寫查詢</button>
   </form>
-  <label class="sem" for="sem"><input type="checkbox" id="sem"> 語意檢索（向量 embedding + BM25 混合）<span class="note" id="semNote">第一次使用要下載約 118MB 的多語言模型，之後會留在瀏覽器快取。</span></label>
+  <p class="note" id="corpusNote" style="margin-top:12px"></p>
+  <p class="note" id="semNote"></p>
   <form style="display:none">
   </form>
   <p class="small" style="margin-top:12px" id="ex">試試看：</p>
@@ -38,17 +39,17 @@
 </div></section>
 </main>
 <footer class="band"><div class="wrap">資料來自<a href="https://xiaoce.me/venue-handbook/">頂會投稿速查手冊</a>，每條原文都經過自動比對官方文件。規定可能更新，投稿前請以官網為準。</div></footer>
-<script src="data/rules.js"></script>
-<script src="assets/common.js"></script>
+<script src="data/rules.js?v=5"></script>
+<script src="assets/common.js?v=5"></script>
 <script>
 {
 const D = window.DATA, V = Object.fromEntries(D.venues.map(v => [v.id, v]));
 const $ = id => document.getElementById(id);
 $("venue").innerHTML += D.venues.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join("");
 $("sec").innerHTML += Object.entries(D.sections).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("");
-const EXAMPLES = ["什麼是 chunking？", "NeurIPS 正文最多幾頁？", "可以先放 arXiv 嗎？", "用 ChatGPT 寫論文要揭露嗎？", "rebuttal 可以放新實驗嗎？", "ICLR 的附錄審稿人會看嗎？"];
+const EXAMPLES = ["NeurIPS 正文最多幾頁？", "可以先放 arXiv 嗎？", "用 ChatGPT 寫論文要揭露嗎？", "rebuttal 可以放新實驗嗎？", "ICLR 的附錄審稿人會看嗎？"];
 $("ex").innerHTML += EXAMPLES.map(e => ` <a href="#" data-q="${esc(e)}">${esc(e)}</a>`).join("　");
-$("ex").onclick = e => { const q = e.target.dataset.q; if (q) { e.preventDefault(); $("q").value = q; if (/chunking|RAG/i.test(q)) $("corpus").value = "notes"; else if ($("corpus").value === "notes") $("corpus").value = "rules"; run(); } };
+$("ex").onclick = e => { const q = e.target.dataset.q; if (q) { e.preventDefault(); $("q").value = q; run(); } };
 
 // 主題同義詞：問題裡出現這些詞，就加權對應主題
 const SYN = { pages: ["頁", "page", "頁數", "格式", "字體", "template", "camera"], anonymity: ["匿名", "arxiv", "預印本", "preprint", "雙盲", "anonym", "社群", "twitter"],
@@ -98,14 +99,14 @@ for (const [k, items] of Object.entries(CORPUS)) items.forEach((it, i) => it.vi 
 let VEC = null, EMB = null, qvec = null;
 async function loadSemantic() {
   const note = $("semNote");
-  note.textContent = "下載向量資料中…";
-  const buf = await (await fetch("data/vectors.bin")).arrayBuffer();
+  note.textContent = "語意檢索載入中，先用關鍵字搜尋…";
+  const buf = await (await fetch("data/vectors.bin?v=5")).arrayBuffer();
   VEC = new Int8Array(buf);
-  note.textContent = "載入 transformers.js…";
+  note.textContent = "語意檢索載入中…";
   const T = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
   EMB = await T.pipeline("feature-extraction", "Xenova/multilingual-e5-small", { dtype: "q8",
-    progress_callback: p => { if (p.status === "progress" && p.file?.endsWith(".onnx")) note.textContent = `下載模型：${Math.round(p.loaded / 1e6)} / ${Math.round(p.total / 1e6)} MB`; } });
-  note.textContent = `語意檢索已啟用：${(VEC.length / 384).toLocaleString()} 筆資料都有向量。`;
+    progress_callback: p => { if (p.status === "progress" && p.file?.endsWith(".onnx")) note.textContent = `語意檢索載入中：${Math.round(p.loaded / 1e6)} / ${Math.round(p.total / 1e6)} MB（只有第一次需要下載）`; } });
+  note.textContent = "已啟用語意檢索：同時比對關鍵字和意思，中文問題也找得到英文原文。";
 }
 async function embedQuery(q) {
   const out = await EMB(["query: " + q], { pooling: "mean", normalize: true });
@@ -130,13 +131,13 @@ function searchOne(k, ts, ql, venue, sec, vHint, secHit, q) {
   return out;
 }
 function search(q, venue, sec) {
-  const k = $("corpus").value || "rules", ql = q.toLowerCase();
+  const k = $("corpus").value || "docs", ql = q.toLowerCase();
   const ts = [...new Set([...terms(q), ...extraTerms])];
   const vHint = venue || Object.keys(VSYN).find(v => VSYN[v].some(w => new RegExp(`\\b${w}\\b`).test(ql))) || "";
   const secHit = Object.keys(SYN).filter(s => SYN[s].some(w => ql.includes(w)));
-  const kinds = k === "all" ? ["rules", "chunks", "notes"] : [k];
+  const kinds = k === "all" ? ["rules", "chunks", "notes"] : k === "docs" ? ["rules", "chunks"] : [k];
   const per = kinds.map(kk => searchOne(kk, ts, ql, venue, sec, vHint, secHit, q));
-  const merged = k === "all" ? per.flatMap(r => r.slice(0, 6)).sort((a, b) => b.n - a.n) : per[0];
+  const merged = kinds.length > 1 ? per.flatMap((r, i) => r.slice(0, 6).map(x => ({ ...x, n: x.n + (kinds[i] === "rules" ? 0.05 : 0) }))).sort((a, b) => b.n - a.n) : per[0];
   return { res: merged, ts, vHint, secHit, counts: kinds.map((kk, i) => `${CNAME[kk]} ${per[i].length} 筆`) };
 }
 function hl(text, ts) {
@@ -176,7 +177,8 @@ function baseSteps() {
 }
 async function run() {
   const q = $("q").value.trim();
-  qvec = ($("sem").checked && EMB && q) ? await embedQuery(q) : null;
+  qvec = (EMB && q) ? await embedQuery(q) : null;
+  $("corpusNote").textContent = CNOTE[$("corpus").value || "docs"];
   lastSearch = search(q, $("venue").value, $("sec").value);
   const list = lastSearch.res.slice(0, 10);
   current = list.map(x => x.it);
@@ -184,7 +186,7 @@ async function run() {
   $("out").innerHTML = list.map((x, i) => card(x, lastSearch.ts, i + 1)).join("") || `<p class="mute">換個說法試試，或換一個資料庫。官方全文是英文，可以按「AI 改寫查詢」。</p>`;
   $("aiBox").innerHTML = "";
   const k = $("corpus").value;
-  $("sec").disabled = k !== "rules"; $("venue").disabled = k === "notes";
+  $("sec").disabled = k === "notes"; $("venue").disabled = k === "notes";
   pipe([...baseSteps(), ["AI 生成", "按「請 AI 根據這些原文回答」後，只把前 5 筆交給模型", "wait"], ["回答檢查", "檢查回答裡的數字和引用編號", "wait"]]);
   sync();
 }
@@ -196,14 +198,16 @@ function sync() {
 document.addEventListener("ai-change", sync);
 $("f").onsubmit = e => { e.preventDefault(); extraTerms = []; rewriteNote = ""; run(); };
 $("corpus").onchange = run;
-$("sem").onchange = async () => {
-  if ($("sem").checked && !EMB) {
-    $("sem").disabled = true;
-    try { await loadSemantic(); } catch (e) { $("semNote").textContent = "語意檢索載入失敗：" + e.message; $("sem").checked = false; }
-    $("sem").disabled = false;
-  }
-  run();
+const CNOTE = {
+  docs: "搜尋範圍：9 個會議整理好的 208 條規定（附中文和官方原文），以及 31 份官方文件（徵稿說明、作者指南、審稿人指南）的英文原文段落。",
+  notes: "RAG 課程筆記：RAG 概念的整理，例如 chunking、embedding、reranking。",
+  all: "全部資料庫：三個一起搜，各取最相關的幾筆合併排序。",
 };
+// 語意檢索在背景自動載入：載好之前先用 BM25，載好後自動重新搜尋
+(async () => {
+  try { await loadSemantic(); run(); }
+  catch (e) { $("semNote").textContent = "語意檢索沒有載入成功，目前只用關鍵字搜尋（BM25）。"; }
+})();
 
 // 檢索前改寫：請 AI 把問題變成英文關鍵字（官方全文是英文）
 $("rewriteBtn").onclick = async () => {
@@ -214,7 +218,7 @@ $("rewriteBtn").onclick = async () => {
     const { text } = await askAI("你負責把使用者的投稿規則問題改寫成英文搜尋關鍵字，用來搜尋 AI 頂會的官方英文文件。只輸出 6 到 12 個英文關鍵字或片語，用空白分隔，不要解釋，不要加會議以外的專有名詞。", q);
     extraTerms = (text.toLowerCase().match(/[a-z][a-z0-9-]+/g) || []).filter(w => !STOP.has(w)).slice(0, 14);
     rewriteNote = `AI 改寫成：${extraTerms.join(" ")}`;
-    if ($("corpus").value === "rules") $("corpus").value = "all";
+    
     run();
   } catch (e) { rewriteNote = "改寫失敗：" + e.message; run(); }
   $("rewriteBtn").disabled = false; $("rewriteBtn").textContent = "AI 改寫查詢";

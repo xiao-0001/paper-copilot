@@ -130,3 +130,8 @@ body{font-size:17px;line-height:1.75}
 .sem{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-top:14px;font-weight:600}
 .sem input{width:22px;height:22px;min-height:0;flex:none;margin-top:4px}
 .sem .note{flex-basis:100%;font-weight:400;margin-left:32px}
+/* 終點站和其他站同樣式，只換顏色 */
+.goal b{background:var(--bg);border-color:var(--ink);box-shadow:0 6px 0 color-mix(in srgb,var(--ink) 25%,transparent)}
+.goal strong{font-size:21px;letter-spacing:0}
+.howto{padding-left:1.4em;margin:0;display:grid;gap:10px;max-width:60em}
+.howto li{padding-left:6px}

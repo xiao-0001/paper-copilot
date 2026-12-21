@@ -6,7 +6,7 @@
 <title>投稿全流程助手</title>
 <meta name="claude:search" content="給第一次投 AI 頂會的研究生用的網站，把投稿流程畫成一條地鐵路線：查規則、問細節、投稿前檢查、回覆審稿，每一站是一個工具。所有回答都附官方原文，AI 功能用使用者自己的 OpenRouter key。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=5">
 </head>
 <body>
 <header class="top"><div class="wrap"></div></header>
@@ -37,14 +37,20 @@
   <p class="lead" style="color:var(--ink)">投 AI 頂會時，規則散在各會議官網，每家都很像又不太一樣；問 AI 又怕它把規定講錯。這個網站把官方文件整理好，讓你查得到、也核對得到。</p>
   <div class="grid" style="margin-top:24px">
     <div><span class="big" style="color:var(--red)">9</span><h3 style="margin-top:6px">個會議</h3><p class="mute">NLP、機器學習、電腦視覺、綜合 AI 四類頂會。資料來自 31 份官方文件：徵稿說明、作者指南、審稿人指南。</p></div>
-    <div><span class="big" style="color:var(--blue)">207</span><h3 style="margin-top:6px">條規定附原文</h3><p class="mute">每條都能展開官方原文和出處，而且和官方文件逐字比對過。</p></div>
+    <div><span class="big" style="color:var(--blue)">208</span><h3 style="margin-top:6px">條規定附原文</h3><p class="mute">每條都能展開官方原文和出處，而且和官方文件逐字比對過。</p></div>
     <div><span class="big" style="color:var(--green)">0</span><h3 style="margin-top:6px">個要安裝的東西</h3><p class="mute">打開網頁就能用，手機也可以。搜尋、清單和 rebuttal 檢查都不需要 AI。</p></div>
   </div>
-  <h3 style="margin-top:32px">AI 怎麼幫忙</h3>
-  <p>AI 是選用的。設定自己的 OpenRouter key 之後，可以請 AI 根據搜尋到的原文整理答案，或模擬審稿人幫你改 rebuttal。AI 只會拿到網站找出來的資料，回答時要標出依據；它改寫的 rebuttal 也會再被檢查一次。</p>
+  <h3 style="margin-top:32px">怎麼使用</h3>
+  <ol class="howto">
+    <li><strong>查規則</strong>：打開速查手冊，先看比較表，確認要投的會議頁數、匿名和附錄規定。</li>
+    <li><strong>問細節</strong>：在規則搜尋輸入問題，例如「可以先放 arXiv 嗎」。每筆結果都能展開官方原文。</li>
+    <li><strong>投稿前</strong>：在檢查清單選會議，逐條打勾，全部勾完再送出。</li>
+    <li><strong>收到審稿</strong>：把審稿意見和 rebuttal 草稿貼進檢查器，照提示修改。</li>
+    <li><strong>想用 AI（選用）</strong>：按右上角「AI 設定」，輸入自己的 OpenRouter key（免費申請，只存在你的瀏覽器）。之後搜尋頁可以請 AI 根據原文回答，rebuttal 頁可以請 AI 審稿和改寫。</li>
+  </ol>
 </div></section>
 </main>
 <footer class="band"><div class="wrap">規定整理自各會議官網，投稿前請以官網最新公告為準。原始碼：<a href="https://github.com/xiao-0001/paper-copilot">github.com/xiao-0001/paper-copilot</a></div></footer>
-<script src="assets/common.js"></script>
+<script src="assets/common.js?v=5"></script>
 </body>
 </html>
