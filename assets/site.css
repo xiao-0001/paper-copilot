@@ -117,3 +117,7 @@ body{font-size:17px;line-height:1.75}
 .pipe code{font-size:13px;background:var(--bg);padding:1px 6px;border-radius:6px;display:inline-block;margin:2px 0}
 .score{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}
 .score i{display:block;height:8px;border-radius:4px;background:var(--c);max-width:200px;flex:none}
+/* 四站：線從第一站中心畫到最後一站中心 */
+.metro{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metro::before{left:12.5%;right:12.5%;background:linear-gradient(90deg,var(--red) 0 33.3%,var(--blue) 33.3% 66.6%,var(--amber) 66.6% 100%)}
+@media(max-width:700px){.metro{grid-template-columns:minmax(0,1fr)}.metro::before{left:37px;right:auto;background:linear-gradient(180deg,var(--red) 0 33.3%,var(--blue) 33.3% 66.6%,var(--amber) 66.6% 100%)}}
