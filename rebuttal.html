@@ -7,7 +7,7 @@
 <meta name="claude:search" content="貼上審稿意見和自己的 rebuttal 草稿，網頁逐點檢查有沒有漏回、語氣太防衛、把沒做的事寫成已完成、出現沒有依據的新數字。設定 OpenRouter key 後，可以請 AI 審稿人給回饋並改寫，改寫結果會再被同一套規則檢查一次。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="assets/site.css?v=7">
+<link rel="stylesheet" href="assets/site.css?v=8">
 </head>
 <body>
 <header class="top"><div class="wrap"></div></header>
@@ -20,19 +20,19 @@
     <div><label for="review">審稿意見（用 W1、W2… 或 Q1… 標號）</label><textarea id="review"></textarea></div>
     <div><label for="draft">你的 rebuttal 草稿（每點用同樣的標號開頭）</label><textarea id="draft"></textarea></div>
   </div>
-  <p class="note">預先填好的是範例：《Attention Is All You Need》的模擬審稿意見，和一份故意寫得很防衛的草稿。</p>
+  <p class="note">欄位裡先放了範例：《Attention Is All You Need》的模擬審稿意見，和一份故意寫得很防衛的草稿。</p>
   <div class="row" style="margin-top:8px"><button id="check" type="button">規則檢查</button><button id="aiRev" class="ghost" type="button">AI 審稿人回饋</button><button id="aiFix" class="ghost" type="button">AI 改寫並再檢查</button></div>
   <p class="note" id="keyNote" style="margin-top:10px"></p>
 </div></section>
 <section class="band"><div class="wrap">
-  <div class="split"><div class="card"><span class="big" id="sAns">–</span><p class="mute" style="margin:6px 0 0">點已回應</p></div><div class="card"><span class="big" id="sFlag">–</span><p class="mute" style="margin:6px 0 0">個需要注意的地方</p></div></div>
+  <div class="split"><div class="card"><span class="big" id="sAns">–</span><p class="mute" style="margin:6px 0 0">點有回應</p></div><div class="card"><span class="big" id="sFlag">–</span><p class="mute" style="margin:6px 0 0">個地方建議修改</p></div></div>
   <h2 style="margin-top:32px">逐點檢查</h2>
   <div id="out"></div>
   <div id="aiOut"></div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">檢查規則整理自 AI 改 rebuttal 時實際犯過的錯。</div></footer>
-<script src="assets/common.js?v=7"></script>
+<footer class="band"><div class="wrap">檢查規則來自我用 AI 改 rebuttal 時實際遇到的錯誤，例如把沒做的實驗寫成「已新增」。</div></footer>
+<script src="assets/common.js?v=8"></script>
 <script>
 {
 const $ = id => document.getElementById(id);

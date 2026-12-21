@@ -35,13 +35,13 @@ document.getElementById("theme")?.addEventListener("click", () => {
 
 const dlg = document.createElement("dialog");
 dlg.innerHTML = `<h2>AI 設定</h2>
-<p class="small">網站本身不含任何 API key。你的 OpenRouter key 只存在這個瀏覽器的 localStorage，呼叫時從你的瀏覽器直接送到 OpenRouter，不會經過其他伺服器、也不會上傳到 GitHub。</p>
+<p class="small">網站不存任何 API key。你輸入的 key 只會存在這個瀏覽器，使用時直接送到 OpenRouter，不經過其他伺服器。</p>
 <label for="ai-key">OpenRouter API key</label>
 <input id="ai-key" type="password" placeholder="sk-or-..." autocomplete="off">
 <p class="note">到 openrouter.ai 的 Keys 頁面免費申請。</p>
 <label for="ai-model">模型</label>
 <input id="ai-model" type="text">
-<p class="note">預設 openrouter/free：OpenRouter 會自動挑一個免費模型，所以每次結果可能不同。</p>
+<p class="note">預設是 openrouter/free，會自動挑一個免費模型，所以每次的回答可能不太一樣。</p>
 <div class="row" style="margin-top:14px"><button id="ai-save" type="button">儲存</button><button id="ai-clear" class="ghost" type="button">清除 key</button><button id="ai-close" class="ghost" type="button">關閉</button></div>`;
 document.body.append(dlg);
 const $ = (id) => document.getElementById(id);
