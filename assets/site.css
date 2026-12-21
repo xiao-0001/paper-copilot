@@ -136,3 +136,12 @@ body{font-size:17px;line-height:1.75}
 .howto{padding-left:1.4em;margin:0;display:grid;gap:10px;max-width:60em}
 .howto li{padding-left:6px}
 #theme{min-width:72px;justify-content:center}
+/* 彩蛋 */
+button.stop{background:none;border:0;padding:0 6px;color:var(--ink);font:inherit;cursor:pointer;min-height:0;display:block;border-radius:12px}
+@media(max-width:700px){button.stop{display:grid}}
+.confetti{position:fixed;width:10px;height:6px;border-radius:2px;pointer-events:none;z-index:50;animation:pop 1.2s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--x),calc(var(--y) + 160px)) rotate(var(--r));opacity:0}}
+#egg{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 22px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;z-index:60;max-width:calc(100% - 32px);text-align:center}
+#egg.show{animation:egg 2.4s ease forwards}
+@keyframes egg{10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){#egg.show{animation:none;opacity:1;transform:translate(-50%,0)}}
