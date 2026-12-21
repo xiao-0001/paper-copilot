@@ -102,3 +102,8 @@ body{font-size:17px;line-height:1.75}
 .tl h3{margin-bottom:2px}
 .tl p{margin:0}
 .rule{font-size:16px}
+.tool{text-decoration:none;color:var(--ink);border-top:8px solid var(--c);display:flex;flex-direction:column;transition:transform .15s}
+.tool:hover{transform:translateY(-3px)}
+.tool .dot{background:var(--c)}
+.tool p{flex:1}
+.go{margin-top:14px;font-weight:800;color:var(--c)}

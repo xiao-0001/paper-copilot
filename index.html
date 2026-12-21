@@ -13,7 +13,7 @@
 <main>
 <section class="band hero" style="--c:var(--red)"><div class="wrap">
   <h1>頂會投稿全流程助手</h1>
-  <p class="lead">第一次投 AI 頂會？沿著這條線走。每個答案都附官方原文。</p>
+  <p class="lead">從查規則到回覆審稿，每一步都有工具，每個答案都附官方原文。</p>
   <nav class="metro" aria-label="投稿流程">
     <a class="stop" style="--c:var(--red)" href="https://xiaoce.me/venue-handbook/" target="_blank" rel="noopener"><b></b><strong>查規則</strong><span>6 個會議並排比較</span></a>
     <a class="stop" style="--c:var(--blue)" href="search.html"><b></b><strong>問細節</strong><span>搜尋規定，AI 根據原文回答</span></a>
@@ -23,28 +23,16 @@
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>為什麼要附原文</h2>
   <div class="grid">
-    <div class="card"><span class="big" style="color:var(--blue)">2 / 4</span><p>我之前做的 RAG，4 題只答對 2 題。就算拿到正確原文，模型還是會讀錯。</p></div>
-    <div class="card"><span class="big" style="color:var(--green)">F1</span><p>讓 AI 反覆改 rebuttal，它反而編出假的 F1 分數和網址。</p></div>
-    <div class="card"><span class="big" style="color:var(--red)">132</span><p>所以每條規定都和官方文件逐字比對過，AI 的輸出也會再被檢查。</p></div>
+    <a class="card tool" style="--c:var(--red)" href="https://xiaoce.me/venue-handbook/" target="_blank" rel="noopener"><h3><span class="dot"></span>查規則</h3><p>ACL/ARR、NeurIPS、ICLR、ICML、CVPR、EMNLP 的頁數、匿名、附錄、LLM 規定並排比較。</p><span class="go">打開速查手冊 →</span></a>
+    <a class="card tool" style="--c:var(--blue)" href="search.html"><h3><span class="dot"></span>問細節</h3><p>輸入問題，從官方規定和文件全文裡找答案，也可以請 AI 整理。</p><span class="go">開始搜尋 →</span></a>
+    <a class="card tool" style="--c:var(--amber)" href="checklist.html"><h3><span class="dot"></span>投稿前</h3><p>選要投的會議，把規定逐條打勾，確認沒有漏掉。</p><span class="go">打開清單 →</span></a>
+    <a class="card tool" style="--c:var(--green)" href="rebuttal.html"><h3><span class="dot"></span>收到審稿</h3><p>貼上審稿意見和 rebuttal 草稿，找出漏回的點和太防衛的句子。</p><span class="go">檢查 rebuttal →</span></a>
   </div>
-</div></section>
-
-<section class="band" style="background:var(--card)"><div class="wrap">
-  <h2>這學期怎麼一路做過來</h2>
-  <div class="tl">
-    <div style="--c:var(--green)"><h3>第 6 週　模擬審稿</h3><p class="mute">AI 扮演 Reviewer 2 審論文，再教你寫 rebuttal。</p></div>
-    <div style="--c:var(--blue)"><h3>第 7 週　RAG 問答</h3><p class="mute">用官方文件回答投稿問題，發現一定要附原文。</p></div>
-    <div style="--c:var(--green)"><h3>第 8 週　反思修改</h3><p class="mute">AI 自己審、自己改，學到要防它捏造數字。</p></div>
-    <div style="--c:var(--red)"><h3>第 9 週　速查手冊</h3><p class="mute">原文對不上官方文件，就不產生網站。</p></div>
-    <div style="--c:var(--violet)"><h3>第 10 週　RAG 筆記</h3><p class="mute">整理成 Wiki，也放進這裡的搜尋。</p></div>
-    <div style="--c:var(--amber)"><h3>期末　整合成網站</h3><p class="mute">不用 Colab，打開就能用。</p></div>
-  </div>
-  <p class="note">AI 功能請用自己的 OpenRouter key（右上角「AI 設定」），key 只存在你的瀏覽器。</p>
+  <p class="note" style="margin-top:20px">AI 功能需要你自己的 OpenRouter key，在右上角「AI 設定」輸入，只會存在你的瀏覽器。</p>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">陽明交大 114950007 百川二 蕭群恩｜生成式 AI 課程期末專案｜原始碼：<a href="https://github.com/xiao-0001/paper-copilot">github.com/xiao-0001/paper-copilot</a></div></footer>
+<footer class="band"><div class="wrap">規定整理自各會議官網，投稿前請以官網最新公告為準。原始碼：<a href="https://github.com/xiao-0001/paper-copilot">github.com/xiao-0001/paper-copilot</a></div></footer>
 <script src="assets/common.js"></script>
 </body>
 </html>
