@@ -135,3 +135,4 @@ body{font-size:17px;line-height:1.75}
 .goal strong{font-size:21px;letter-spacing:0}
 .howto{padding-left:1.4em;margin:0;display:grid;gap:10px;max-width:60em}
 .howto li{padding-left:6px}
+#theme{min-width:72px;justify-content:center}

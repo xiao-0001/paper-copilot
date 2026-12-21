@@ -7,6 +7,7 @@ if (header) {
   header.innerHTML = `<a class="logo" href="index.html"><i></i>投稿全流程助手</a>
   <nav class="main">${NAV.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}
   <a href="https://xiaoce.me/venue-handbook/" target="_blank" rel="noopener">速查手冊 ↗</a></nav>
+  <button class="ghost" id="theme" type="button" aria-label="切換淺色或深色"></button>
   <button class="ghost" id="ai-open" type="button">AI 設定</button>`;
 }
 
@@ -15,6 +16,22 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch {} },
   del(k) { try { localStorage.removeItem(k); } catch {} },
 };
+
+// 淺色／深色切換：記在瀏覽器裡，換頁也維持
+const root = document.documentElement;
+const sysDark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+function applyTheme(t) {
+  if (t) root.dataset.theme = t; else delete root.dataset.theme;
+  const dark = t ? t === "dark" : sysDark();
+  const b = document.getElementById("theme");
+  if (b) b.textContent = dark ? "淺色" : "深色";
+}
+applyTheme(store.get("theme"));
+document.getElementById("theme")?.addEventListener("click", () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : sysDark();
+  const next = dark ? "light" : "dark";
+  store.set("theme", next); applyTheme(next);
+});
 
 const dlg = document.createElement("dialog");
 dlg.innerHTML = `<h2>AI 設定</h2>
