@@ -21,7 +21,9 @@ for f in sorted(src.glob("*.json"), key=lambda p: json.loads(p.read_text())["ord
 # 官方文件全文切段（RAG 用）：800 字元左右一段，重疊 150，盡量在段落邊界切
 PREFIX = {"acl": "acl-arr", "arr": "acl-arr", "cvpr": "cvpr", "emnlp": "emnlp", "iclr": "iclr", "icml": "icml", "neurips": "neurips", "aaai": "aaai", "iccv": "iccv", "eccv": "eccv"}
 chunks, docs = [], []
-for f in sorted((src.parent.parent / "sources").glob("*.txt")) + sorted(Path("docs").glob("*.txt")):
+# 只收各會議目前版本用到的文件（舊年份的檔案留在 sources/ 但不放進搜尋）
+current = {x["file"] for f2 in src.glob("*.json") for x in json.loads(f2.read_text(encoding="utf-8"))["sources"]}
+for f in [p for p in sorted((src.parent.parent / "sources").glob("*.txt")) if p.name in current] + sorted(Path("docs").glob("*.txt")):
     lines = f.read_text(encoding="utf-8").splitlines()
     title = lines[0].replace("文件：", "").replace("_", " ")
     url = lines[1].replace("來源：", "").split("（")[0].strip()

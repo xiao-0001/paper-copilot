@@ -7,7 +7,7 @@
 <meta name="claude:search" content="在 AI 頂會的官方投稿規定、官方文件全文、審稿人指南和 RAG 課程筆記裡，用 BM25 和向量 embedding 混合檢索，可限定會議與主題，每條結果附官方原文。設定自己的 OpenRouter key 後，可以請 AI 只根據找到的原文回答，像一個看得到依據的 RAG 問答。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="assets/site.css?v=6">
+<link rel="stylesheet" href="assets/site.css?v=7">
 </head>
 <body>
 <header class="top"><div class="wrap"></div></header>
@@ -40,8 +40,8 @@
 </div></section>
 </main>
 <footer class="band"><div class="wrap">資料來自<a href="https://xiaoce.me/venue-handbook/">頂會投稿速查手冊</a>，每條原文都經過自動比對官方文件。規定可能更新，投稿前請以官網為準。</div></footer>
-<script src="data/rules.js?v=6"></script>
-<script src="assets/common.js?v=6"></script>
+<script src="data/rules.js?v=7"></script>
+<script src="assets/common.js?v=7"></script>
 <script>
 {
 const D = window.DATA, V = Object.fromEntries(D.venues.map(v => [v.id, v]));
@@ -101,7 +101,7 @@ let VEC = null, EMB = null, qvec = null;
 async function loadSemantic() {
   const note = $("semNote");
   note.textContent = "語意檢索載入中，先用關鍵字搜尋…";
-  const buf = await (await fetch("data/vectors.bin?v=6")).arrayBuffer();
+  const buf = await (await fetch("data/vectors.bin?v=7")).arrayBuffer();
   VEC = new Int8Array(buf);
   note.textContent = "語意檢索載入中…";
   const T = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
@@ -200,7 +200,7 @@ document.addEventListener("ai-change", sync);
 $("f").onsubmit = e => { e.preventDefault(); extraTerms = []; rewriteNote = ""; run(); };
 $("corpus").onchange = run;
 const CNOTE = {
-  docs: "搜尋範圍：9 個會議整理好的 208 條規定（附中文和官方原文），以及 31 份官方文件（徵稿說明、作者指南、審稿人指南）的英文原文段落。",
+  docs: "搜尋範圍：9 個會議整理好的 217 條規定（附中文和官方原文），以及 34 份官方文件（徵稿說明、作者指南、審稿人指南）的英文原文段落。",
   notes: "RAG 課程筆記：RAG 概念的整理，例如 chunking、embedding、reranking。",
   all: "全部資料庫：三個一起搜，各取最相關的幾筆合併排序。",
 };
