@@ -14,10 +14,10 @@
 <section class="band hero" style="--c:var(--blue)"><div class="wrap">
   <p class="tag c" style="--c:var(--blue)">第二站 寫作中</p>
   <h1>用問的，查投稿規定</h1>
-  <p>三個資料庫可以切換：132 條整理好的規定最精準；12 份官方文件全文切成 514 段，找得到整理時沒收的細節；課程筆記可以問 RAG 本身的概念。搜尋用 BM25 排序，結果都附原文；想要整理好的回答，再請 AI 只根據前 5 筆回答。</p>
+  <p class="lead">輸入問題，找出相關規定。想要整理好的答案，再請 AI 只根據前 5 筆回答。</p>
   <form id="f" class="row" autocomplete="off">
     <div style="flex:3 1 320px"><label for="q">你的問題</label><input id="q" placeholder="例如：NeurIPS 正文最多幾頁？附錄算不算？"></div>
-    <div><label for="corpus">資料庫</label><select id="corpus"><option value="rules">整理好的規定（132 條）</option><option value="chunks">官方文件全文（514 段）</option><option value="notes">課程筆記：RAG 概念</option></select></div>
+    <div><label for="corpus">資料庫</label><select id="corpus"><option value="rules">投稿規定（精簡）</option><option value="chunks">官方文件全文</option><option value="notes">RAG 課程筆記</option></select></div>
     <div><label for="venue">限定會議</label><select id="venue"><option value="">全部會議</option></select></div>
     <div><label for="sec">主題</label><select id="sec"><option value="">全部主題</option></select></div>
     <button type="submit">搜尋</button>

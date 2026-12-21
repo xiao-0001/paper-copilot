@@ -84,3 +84,21 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* 可讀性與設計調整 */
+body{font-size:17px;line-height:1.75}
+.lead{font-size:clamp(18px,2.2vw,22px);line-height:1.6;color:var(--mute);max-width:36em;margin-bottom:8px}
+.hero{border-top:10px solid var(--c,var(--ink));padding-block:clamp(36px,6vw,80px)}
+.hero h1{margin-bottom:.35em}
+.metro{margin:48px 0 12px}
+.metro::before{top:33px;height:16px;border-radius:8px}
+.stop b{width:82px;height:82px;border-width:16px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 25%,transparent)}
+.stop strong{font-size:21px;margin-bottom:2px}
+.stop span{font-size:15px}
+@media(max-width:700px){.metro::before{left:37px;top:30px;bottom:30px;width:16px}.stop{grid-template-columns:92px minmax(0,1fr)}}
+.card p{margin:10px 0 0;font-size:17px}
+.big{display:block}
+.tl div{padding-bottom:18px}
+.tl h3{margin-bottom:2px}
+.tl p{margin:0}
+.rule{font-size:16px}

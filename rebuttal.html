@@ -11,10 +11,10 @@
 <body>
 <header class="top"><div class="wrap"></div></header>
 <main>
-<section class="band hero"><div class="wrap">
+<section class="band hero" style="--c:var(--green)"><div class="wrap">
   <p class="tag c" style="--c:var(--green)">第四站 收到審稿後</p>
-  <h1>送出 rebuttal 前，先讓它被挑一次</h1>
-  <p>貼上審稿意見和你的草稿。網頁會先用固定規則檢查，結果每次都一樣；有設定 key 的話，還可以請 AI 審稿人給回饋，再請 AI 改寫。AI 改寫的版本也會被同一套規則再檢查一次。</p>
+  <h1>送出 rebuttal 前，先檢查一次</h1>
+  <p class="lead">貼上審稿意見和草稿，找出漏回的點、太防衛的句子和沒根據的數字。</p>
   <div class="split">
     <div><label for="review">審稿意見（用 W1、W2… 或 Q1… 標號）</label><textarea id="review"></textarea></div>
     <div><label for="draft">你的 rebuttal 草稿（每點用同樣的標號開頭）</label><textarea id="draft"></textarea></div>
@@ -30,7 +30,7 @@
   <div id="aiOut"></div>
 </div></section>
 </main>
-<footer class="band"><div class="wrap">規則來自我第 8 週做 Reflection 反思修改器時，AI 實際犯過的錯：把沒做的實驗寫成「已新增」、捏造 F1 分數和網址、語氣太防衛。</div></footer>
+<footer class="band"><div class="wrap">檢查規則整理自 AI 改 rebuttal 時實際犯過的錯。</div></footer>
 <script src="assets/common.js"></script>
 <script>
 {
