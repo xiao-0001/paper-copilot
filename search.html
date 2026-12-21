@@ -17,14 +17,17 @@
   <p class="lead">輸入問題，找出相關規定。想要整理好的答案，再請 AI 只根據前 5 筆回答。</p>
   <form id="f" class="row" autocomplete="off">
     <div style="flex:3 1 320px"><label for="q">你的問題</label><input id="q" placeholder="例如：NeurIPS 正文最多幾頁？附錄算不算？"></div>
-    <div><label for="corpus">資料庫</label><select id="corpus"><option value="rules">投稿規定（精簡）</option><option value="chunks">官方文件全文</option><option value="notes">RAG 課程筆記</option></select></div>
+    <div><label for="corpus">資料庫</label><select id="corpus"><option value="rules">投稿規定（精簡）</option><option value="all">全部資料庫</option><option value="chunks">官方文件全文</option><option value="notes">RAG 課程筆記</option></select></div>
     <div><label for="venue">限定會議</label><select id="venue"><option value="">全部會議</option></select></div>
     <div><label for="sec">主題</label><select id="sec"><option value="">全部主題</option></select></div>
     <button type="submit">搜尋</button>
+    <button type="button" class="ghost" id="rewriteBtn">AI 改寫查詢</button>
   </form>
   <p class="small" style="margin-top:12px" id="ex">試試看：</p>
 </div></section>
 <section class="band"><div class="wrap">
+  <h2>RAG 流程</h2>
+  <div id="pipe"></div>
   <div id="aiBox"></div>
   <div class="row" style="align-items:center"><h2 id="count" style="margin:0">搜尋結果</h2><button id="askBtn" type="button" style="flex:0 0 auto">請 AI 根據這些原文回答</button></div>
   <p class="note" id="keyNote"></p>
@@ -84,11 +87,11 @@ function bm25(k, it, ts) {
   }
   return sc;
 }
-function search(q, venue, sec) {
-  const k = $("corpus").value || "rules", ts = terms(q), ql = q.toLowerCase();
-  const vHint = venue || Object.keys(VSYN).find(v => VSYN[v].some(w => new RegExp(`\\b${w}\\b`).test(ql))) || "";
-  const secHit = Object.keys(SYN).filter(s => SYN[s].some(w => ql.includes(w)));
-  return CORPUS[k].map(it => {
+let extraTerms = [], rewriteNote = "";
+const CNAME = { rules: "投稿規定", chunks: "官方全文", notes: "課程筆記" };
+for (const [k, items] of Object.entries(CORPUS)) items.forEach(it => it.kind = k);
+function searchOne(k, ts, ql, venue, sec, vHint, secHit, q) {
+  const out = CORPUS[k].map(it => {
     if (k !== "notes" && venue && it.v !== venue) return null;
     if (k === "rules" && sec && it.s !== sec) return null;
     let sc = bm25(k, it, ts);
@@ -97,69 +100,133 @@ function search(q, venue, sec) {
     if (k !== "notes" && vHint && it.v === vHint) sc += 2;
     return { it, sc };
   }).filter(Boolean).sort((a, b) => b.sc - a.sc);
+  const max = out[0]?.sc || 1;
+  out.forEach(x => x.n = x.sc / max);
+  return out;
+}
+function search(q, venue, sec) {
+  const k = $("corpus").value || "rules", ql = q.toLowerCase();
+  const ts = [...new Set([...terms(q), ...extraTerms])];
+  const vHint = venue || Object.keys(VSYN).find(v => VSYN[v].some(w => new RegExp(`\\b${w}\\b`).test(ql))) || "";
+  const secHit = Object.keys(SYN).filter(s => SYN[s].some(w => ql.includes(w)));
+  const kinds = k === "all" ? ["rules", "chunks", "notes"] : [k];
+  const per = kinds.map(kk => searchOne(kk, ts, ql, venue, sec, vHint, secHit, q));
+  const merged = k === "all" ? per.flatMap(r => r.slice(0, 6)).sort((a, b) => b.n - a.n) : per[0];
+  return { res: merged, ts, vHint, secHit, counts: kinds.map((kk, i) => `${CNAME[kk]} ${per[i].length} 筆`) };
 }
 function hl(text, ts) {
   let s = esc(text);
   for (const t of ts.filter(t => t.length > 1).sort((a, b) => b.length - a.length)) s = s.replace(new RegExp(esc(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`);
   return s;
 }
-let current = [];
-function card(r, ts, i) {
-  const k = $("corpus").value || "rules", n = `#${i} `;
+let current = [], lastSearch = null;
+function card(x, ts, i) {
+  const r = x.it, k = r.kind, n = `#${i} `;
+  const bar = `<div class="score"><i style="width:${Math.max(4, Math.round(x.n * 100))}%"></i><span>相關度 ${x.sc.toFixed(1)}</span></div>`;
   if (k === "chunks") return `<article class="rule" style="--c:${COLORS[r.v]}">
-    <span class="tag c" style="--c:${COLORS[r.v]}">${n}${esc(V[r.v].name)}</span><span class="tag">${esc(r.doc)}</span>
+    <span class="tag c" style="--c:${COLORS[r.v]}">${n}${esc(V[r.v].name)}</span><span class="tag">官方全文｜${esc(r.doc)}</span>${bar}
     <div style="margin-top:8px;font-size:15px;line-height:1.6;white-space:pre-line">${hl(r.t, ts)}</div>
     <p class="note" style="margin:6px 0 0"><a href="${esc(r.url)}" target="_blank" rel="noopener">官方出處</a></p></article>`;
   if (k === "notes") return `<article class="rule" style="--c:var(--violet)">
-    <span class="tag c" style="--c:var(--violet)">${n}課程筆記</span><span class="tag">${esc(r.page)}</span>
+    <span class="tag c" style="--c:var(--violet)">${n}課程筆記</span><span class="tag">${esc(r.page)}</span>${bar}
     <div style="margin-top:6px;font-size:17px">${hl(r.zh, ts)}</div>
-    <details><summary>原文（${esc(r.src)}）</summary><blockquote>${esc(r.quote)}</blockquote></details>
-    <p class="note" style="margin:6px 0 0"><a href="https://github.com/xiao-0001/rag-wiki/blob/main/wiki/${esc(r.slug)}.md" target="_blank" rel="noopener">Wiki 頁面</a></p></article>`;
+    <details><summary>原文（${esc(r.src)}）</summary><blockquote>${esc(r.quote)}</blockquote></details></article>`;
   return `<article class="rule" style="--c:${COLORS[r.v]}">
-    <span class="tag c" style="--c:${COLORS[r.v]}">${n}${esc(V[r.v].name)}</span><span class="tag">${esc(D.sections[r.s])}</span>
+    <span class="tag c" style="--c:${COLORS[r.v]}">${n}${esc(V[r.v].name)}</span><span class="tag">${esc(D.sections[r.s])}</span>${bar}
     <div style="margin-top:6px;font-size:17px">${hl(r.zh, ts)}</div>
     <details><summary>官方原文</summary><blockquote>${esc(r.quote) || "（官方文件沒有寫到）"}${r.url ? `<br><a href="${esc(r.url)}" target="_blank" rel="noopener">出處</a>` : ""}</blockquote></details>
   </article>`;
 }
+function pipe(steps) {
+  $("pipe").innerHTML = `<ol class="pipe">${steps.map(([t, d, st]) => `<li class="${st || ""}"><strong>${esc(t)}</strong><span>${d}</span></li>`).join("")}</ol>`;
+}
+function baseSteps() {
+  const S = lastSearch, q = $("q").value.trim();
+  const kw = S.ts.slice(0, 18).map(t => `<code>${esc(t)}</code>`).join(" ");
+  return [
+    ["問題", esc(q || "（沒有輸入，列出篩選條件內的資料）")],
+    ["擴充關鍵字", `${kw || "無"}${rewriteNote ? `<br><span class="note">${esc(rewriteNote)}</span>` : ""}${S.vHint ? `<br><span class="note">偵測到會議：${esc(V[S.vHint].name)}，相關資料加權</span>` : ""}`],
+    ["BM25 檢索", `${esc(S.counts.join("、"))}，取前 ${current.length} 筆`],
+  ];
+}
 function run() {
-  const q = $("q").value.trim(), ts = terms(q);
-  current = search(q, $("venue").value, $("sec").value).slice(0, 10).map(x => x.it);
+  const q = $("q").value.trim();
+  lastSearch = search(q, $("venue").value, $("sec").value);
+  const list = lastSearch.res.slice(0, 10);
+  current = list.map(x => x.it);
   $("count").textContent = current.length ? `找到 ${current.length} 筆相關資料` : "沒有找到相關資料";
-  $("out").innerHTML = current.map((r, i) => card(r, ts, i + 1)).join("") || `<p class="mute">換個說法試試，或換一個資料庫。官方全文是英文，用英文關鍵字會更準。</p>`;
+  $("out").innerHTML = list.map((x, i) => card(x, lastSearch.ts, i + 1)).join("") || `<p class="mute">換個說法試試，或換一個資料庫。官方全文是英文，可以按「AI 改寫查詢」。</p>`;
   $("aiBox").innerHTML = "";
-  $("sec").disabled = $("corpus").value !== "rules"; $("venue").disabled = $("corpus").value === "notes";
+  const k = $("corpus").value;
+  $("sec").disabled = k !== "rules"; $("venue").disabled = k === "notes";
+  pipe([...baseSteps(), ["AI 生成", "按「請 AI 根據這些原文回答」後，只把前 5 筆交給模型", "wait"], ["回答檢查", "檢查回答裡的數字和引用編號", "wait"]]);
   sync();
 }
 function sync() {
   $("askBtn").disabled = !current.length;
-  $("keyNote").innerHTML = hasKey() ? "AI 只會拿到上面排名前 5 筆資料，回答時必須標出用了第幾筆。" : `AI 回答需要你自己的 OpenRouter key：<a href="#" id="setKey">設定</a>。沒有 key 也可以直接看上面的原文。`;
+  $("keyNote").innerHTML = hasKey() ? "AI 只會拿到上面排名前 5 筆資料，回答時必須標出用了第幾筆。" : `AI 功能需要你自己的 OpenRouter key：<a href="#" id="setKey">設定</a>。沒有 key 也可以直接看原文。`;
   $("setKey")?.addEventListener("click", e => { e.preventDefault(); openAI(); });
 }
 document.addEventListener("ai-change", sync);
-$("f").onsubmit = e => { e.preventDefault(); run(); };
+$("f").onsubmit = e => { e.preventDefault(); extraTerms = []; rewriteNote = ""; run(); };
 $("corpus").onchange = run;
+
+// 檢索前改寫：請 AI 把問題變成英文關鍵字（官方全文是英文）
+$("rewriteBtn").onclick = async () => {
+  if (!hasKey()) return openAI();
+  const q = $("q").value.trim(); if (!q) return;
+  $("rewriteBtn").disabled = true; $("rewriteBtn").textContent = "改寫中…";
+  try {
+    const { text } = await askAI("你負責把使用者的投稿規則問題改寫成英文搜尋關鍵字，用來搜尋 AI 頂會的官方英文文件。只輸出 6 到 12 個英文關鍵字或片語，用空白分隔，不要解釋，不要加會議以外的專有名詞。", q);
+    extraTerms = (text.toLowerCase().match(/[a-z][a-z0-9-]+/g) || []).filter(w => !STOP.has(w)).slice(0, 14);
+    rewriteNote = `AI 改寫成：${extraTerms.join(" ")}`;
+    if ($("corpus").value === "rules") $("corpus").value = "all";
+    run();
+  } catch (e) { rewriteNote = "改寫失敗：" + e.message; run(); }
+  $("rewriteBtn").disabled = false; $("rewriteBtn").textContent = "AI 改寫查詢";
+};
 
 const SYSTEM = `你是實驗室裡熟悉投稿規則的學姊，用台灣習慣的繁體中文回答。
 規則：
 1. 只能根據使用者提供的「資料」回答，不可以用自己的知識補充。
-2. 每個重點後面標出依據，例如（#2 NeurIPS）。
+2. 每個重點後面標出依據，例如（#2）。
 3. 不同會議的規定不可以混在一起，也不可以拿 A 會議的規定回答 B 會議的問題。
 4. 資料裡找不到答案時，直接說「我手上的資料沒有寫到這件事」，不要猜。
 5. 原文說 should 就寫「應該」，說 may 就寫「可以」，不要講得比原文更肯定。
 6. 先給一句結論，再列細節，總長度不超過 250 字。`;
+function ctxOf(r, i) {
+  if (r.kind === "chunks") return `#${i + 1}（${V[r.v].name}｜官方全文｜${r.doc}）\n${r.t}`;
+  if (r.kind === "notes") return `#${i + 1}（課程筆記｜${r.page}）\n中文：${r.zh}\n原文：${r.quote}`;
+  return `#${i + 1}（${V[r.v].name}｜${D.sections[r.s]}）\n中文：${r.zh}\n原文：${r.quote}`;
+}
+// 生成後檢查：數字要出現在資料裡、引用編號要存在
+function checkAnswer(text, ctx, n) {
+  const flags = [], ok = [];
+  const nums = [...new Set((text.replace(/#\s*\d+/g, "").match(/\d+(?:[.,]\d+)?/g) || []))];
+  const bad = nums.filter(x => !ctx.includes(x) && !ctx.includes(x.replace(",", "")));
+  bad.length ? flags.push(`數字 ${bad.join("、")} 在提供的資料裡找不到，可能是 AI 自己加的`) : nums.length && ok.push(`${nums.length} 個數字都找得到出處`);
+  const cites = [...text.matchAll(/#\s*(\d+)/g)].map(m => +m[1]);
+  const wrong = [...new Set(cites.filter(c => c < 1 || c > n))];
+  if (!cites.length && !/沒有寫到/.test(text)) flags.push("回答沒有標出任何依據編號");
+  if (wrong.length) flags.push(`引用了不存在的編號 #${wrong.join("、#")}`);
+  if (cites.length && !wrong.length) ok.push(`標了 ${new Set(cites).size} 個不同的依據，都在前 ${n} 筆裡`);
+  return { flags, ok };
+}
 $("askBtn").onclick = async () => {
   if (!hasKey()) return openAI();
-  const top = current.slice(0, 5);
-  const k = $("corpus").value;
-  const ctx = top.map((r, i) => k === "chunks" ? `#${i + 1}（${V[r.v].name}｜${r.doc}）\n${r.t}`
-    : k === "notes" ? `#${i + 1}（課程筆記｜${r.page}）\n中文：${r.zh}\n原文：${r.quote}`
-    : `#${i + 1}（${V[r.v].name}｜${D.sections[r.s]}）\n中文：${r.zh}\n原文：${r.quote}`).join("\n\n");
+  const top = current.slice(0, 5), ctx = top.map(ctxOf).join("\n\n");
   $("askBtn").disabled = true;
-  $("aiBox").innerHTML = `<div class="ai"><h4>AI 回答中…</h4>正在把 ${top.length} 條規定交給模型。</div>`;
+  pipe([...baseSteps(), ["AI 生成", `把前 ${top.length} 筆交給模型，等待回答…`, "run"], ["回答檢查", "等待中", "wait"]]);
+  $("aiBox").innerHTML = `<div class="ai"><h4>AI 回答中…</h4>正在把 ${top.length} 筆資料交給模型。</div>`;
   try {
-    const { text, model } = await askAI(SYSTEM, `資料：\n${ctx}\n\n問題：${$("q").value.trim() || "請整理這些規定的重點"}`);
-    $("aiBox").innerHTML = `<div class="ai"><h4>AI 回答（${esc(model)}）</h4>${esc(text)}<p class="note" style="margin-top:12px">AI 只看了下面 #1～#${top.length} 條。它還是可能讀錯，請點開原文核對。</p></div>`;
+    const { text, model } = await askAI(SYSTEM, `資料：\n${ctx}\n\n問題：${$("q").value.trim() || "請整理這些資料的重點"}`);
+    const c = checkAnswer(text, ctx, top.length);
+    pipe([...baseSteps(), ["AI 生成", `${esc(model)} 根據 #1～#${top.length} 回答`], ["回答檢查", c.flags.length ? `<span style="color:var(--red)">${c.flags.length} 個要注意</span>` : "沒有發現問題", c.flags.length ? "warn" : ""]]);
+    $("aiBox").innerHTML = `<div class="ai"><h4>AI 回答（${esc(model)}）</h4>${esc(text)}
+      <div style="margin-top:14px;white-space:normal">${c.flags.map(f => `<div class="flag" style="--c:var(--red)">${esc(f)}</div>`).join("")}${c.ok.map(f => `<div class="flag" style="--c:var(--green)">${esc(f)}</div>`).join("")}</div>
+      <p class="note" style="margin-top:12px;white-space:normal">AI 只看了下面 #1～#${top.length}。自動檢查只看數字和編號，意思有沒有讀錯，還是要點開原文核對。</p></div>`;
   } catch (err) {
+    pipe([...baseSteps(), ["AI 生成", esc(err.message), "warn"], ["回答檢查", "沒有執行", "wait"]]);
     $("aiBox").innerHTML = `<div class="ai"><h4>沒有成功</h4>${esc(err.message)}</div>`;
   }
   $("askBtn").disabled = false;

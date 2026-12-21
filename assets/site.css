@@ -107,3 +107,13 @@ body{font-size:17px;line-height:1.75}
 .tool .dot{background:var(--c)}
 .tool p{flex:1}
 .go{margin-top:14px;font-weight:800;color:var(--c)}
+.pipe{list-style:none;padding:0;margin:0 0 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;counter-reset:p}
+.pipe li{background:var(--card);border-radius:14px;padding:12px 14px;border-top:6px solid var(--blue);counter-increment:p;font-size:15px;line-height:1.5}
+.pipe li strong{display:block;margin-bottom:4px}
+.pipe li strong::before{content:counter(p) "　";color:var(--blue)}
+.pipe li.wait{border-top-color:var(--line);color:var(--mute)}
+.pipe li.run{border-top-color:var(--amber)}
+.pipe li.warn{border-top-color:var(--red)}
+.pipe code{font-size:13px;background:var(--bg);padding:1px 6px;border-radius:6px;display:inline-block;margin:2px 0}
+.score{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mute)}
+.score i{display:block;height:8px;border-radius:4px;background:var(--c);max-width:200px;flex:none}
