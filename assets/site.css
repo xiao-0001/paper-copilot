@@ -121,3 +121,12 @@ body{font-size:17px;line-height:1.75}
 .metro{grid-template-columns:repeat(4,minmax(0,1fr))}
 .metro::before{left:12.5%;right:12.5%;background:linear-gradient(90deg,var(--red) 0 33.3%,var(--blue) 33.3% 66.6%,var(--amber) 66.6% 100%)}
 @media(max-width:700px){.metro{grid-template-columns:minmax(0,1fr)}.metro::before{left:37px;right:auto;background:linear-gradient(180deg,var(--red) 0 33.3%,var(--blue) 33.3% 66.6%,var(--amber) 66.6% 100%)}}
+/* 五站：最後一站是 Accept */
+.metro{grid-template-columns:repeat(5,minmax(0,1fr))}
+.metro::before{left:10%;right:10%;background:linear-gradient(90deg,var(--red) 0 25%,var(--blue) 25% 50%,var(--amber) 50% 75%,var(--green) 75% 100%)}
+.goal b{background:var(--ink);border-color:var(--ink);box-shadow:0 0 0 6px var(--bg),0 0 0 10px var(--green)}
+.goal strong{font-size:23px;letter-spacing:.02em}
+@media(max-width:700px){.metro{grid-template-columns:minmax(0,1fr)}.metro::before{background:linear-gradient(180deg,var(--red) 0 25%,var(--blue) 25% 50%,var(--amber) 50% 75%,var(--green) 75% 100%)}}
+.sem{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-top:14px;font-weight:600}
+.sem input{width:22px;height:22px;min-height:0;flex:none;margin-top:4px}
+.sem .note{flex-basis:100%;font-weight:400;margin-left:32px}

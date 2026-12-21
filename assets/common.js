@@ -49,5 +49,5 @@ window.askAI = async (system, user) => {
   if (!res.ok) throw new Error(`OpenRouter 回傳 ${res.status}：${data?.error?.message || "未知錯誤"}`);
   return { text: data.choices?.[0]?.message?.content || "（模型沒有回傳內容）", model: data.model || "" };
 };
-window.COLORS = { "acl-arr": "#e6261f", neurips: "#0a5cff", iclr: "#00a05a", icml: "#ffb400", cvpr: "#7a3cff", emnlp: "#ff6a00" };
+window.COLORS = { "acl-arr": "#e6261f", neurips: "#0a5cff", iclr: "#00a05a", icml: "#d99a00", cvpr: "#7a3cff", emnlp: "#ff6a00", aaai: "#0097a7", iccv: "#c2185b", eccv: "#5d4037" };
 }

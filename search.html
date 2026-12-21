@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>投稿規則搜尋</title>
-<meta name="claude:search" content="在 6 個 AI 頂會的 132 條官方投稿規定、12 份官方文件全文和 RAG 課程筆記裡用 BM25 搜尋，可限定會議與主題，每條結果附官方原文。設定自己的 OpenRouter key 後，可以請 AI 只根據找到的原文回答，像一個看得到依據的 RAG 問答。">
+<meta name="claude:search" content="在 AI 頂會的官方投稿規定、官方文件全文、審稿人指南和 RAG 課程筆記裡，用 BM25 和向量 embedding 混合檢索，可限定會議與主題，每條結果附官方原文。設定自己的 OpenRouter key 後，可以請 AI 只根據找到的原文回答，像一個看得到依據的 RAG 問答。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="assets/site.css">
 </head>
@@ -22,6 +22,9 @@
     <div><label for="sec">主題</label><select id="sec"><option value="">全部主題</option></select></div>
     <button type="submit">搜尋</button>
     <button type="button" class="ghost" id="rewriteBtn">AI 改寫查詢</button>
+  </form>
+  <label class="sem" for="sem"><input type="checkbox" id="sem"> 語意檢索（向量 embedding + BM25 混合）<span class="note" id="semNote">第一次使用要下載約 118MB 的多語言模型，之後會留在瀏覽器快取。</span></label>
+  <form style="display:none">
   </form>
   <p class="small" style="margin-top:12px" id="ex">試試看：</p>
 </div></section>
@@ -90,16 +93,38 @@ function bm25(k, it, ts) {
 let extraTerms = [], rewriteNote = "";
 const CNAME = { rules: "投稿規定", chunks: "官方全文", notes: "課程筆記" };
 for (const [k, items] of Object.entries(CORPUS)) items.forEach(it => it.kind = k);
+const VOFF = { rules: 0, chunks: D.rules.length, notes: D.rules.length + D.chunks.length };
+for (const [k, items] of Object.entries(CORPUS)) items.forEach((it, i) => it.vi = VOFF[k] + i);
+let VEC = null, EMB = null, qvec = null;
+async function loadSemantic() {
+  const note = $("semNote");
+  note.textContent = "下載向量資料中…";
+  const buf = await (await fetch("data/vectors.bin")).arrayBuffer();
+  VEC = new Int8Array(buf);
+  note.textContent = "載入 transformers.js…";
+  const T = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2");
+  EMB = await T.pipeline("feature-extraction", "Xenova/multilingual-e5-small", { dtype: "q8",
+    progress_callback: p => { if (p.status === "progress" && p.file?.endsWith(".onnx")) note.textContent = `下載模型：${Math.round(p.loaded / 1e6)} / ${Math.round(p.total / 1e6)} MB`; } });
+  note.textContent = `語意檢索已啟用：${(VEC.length / 384).toLocaleString()} 筆資料都有向量。`;
+}
+async function embedQuery(q) {
+  const out = await EMB(["query: " + q], { pooling: "mean", normalize: true });
+  return out.data;
+}
+function cos(it) { let s = 0; const o = it.vi * 384; for (let d = 0; d < 384; d++) s += VEC[o + d] * qvec[d]; return s / 127; }
 function searchOne(k, ts, ql, venue, sec, vHint, secHit, q) {
-  const out = CORPUS[k].map(it => {
-    if (k !== "notes" && venue && it.v !== venue) return null;
-    if (k === "rules" && sec && it.s !== sec) return null;
-    let sc = bm25(k, it, ts);
-    if (!sc && q) return null;
-    if (k === "rules" && secHit.includes(it.s)) sc += 1.5;
-    if (k !== "notes" && vHint && it.v === vHint) sc += 2;
-    return { it, sc };
-  }).filter(Boolean).sort((a, b) => b.sc - a.sc);
+  const pool = CORPUS[k].filter(it => !(k !== "notes" && venue && it.v !== venue) && !(k === "rules" && sec && it.s !== sec));
+  const boost = it => (k === "rules" && secHit.includes(it.s) ? 1.5 : 0) + (k !== "notes" && vHint && it.v === vHint ? 2 : 0);
+  let out = pool.map(it => { const b = bm25(k, it, ts); return (b || !q) ? { it, bm: b, sc: b + boost(it) } : null; }).filter(Boolean).sort((a, b) => b.sc - a.sc);
+  if (qvec && q) {
+    // 混合檢索：BM25 排名和向量排名用 RRF（k=60）合併
+    const vr = pool.map(it => ({ it, cs: cos(it) + (vHint && it.v === vHint ? 0.03 : 0) })).sort((a, b) => b.cs - a.cs);
+    const R = new Map();
+    out.slice(0, 60).forEach((x, i) => R.set(x.it, { it: x.it, bm: x.bm, cs: 0, sc: 1 / (60 + i) }));
+    vr.slice(0, 60).forEach((x, i) => { const e = R.get(x.it) || { it: x.it, bm: 0, sc: 0 }; e.cs = x.cs; e.sc += 1 / (60 + i); R.set(x.it, e); });
+    for (const e of R.values()) if (!e.cs) e.cs = cos(e.it);
+    out = [...R.values()].sort((a, b) => b.sc - a.sc);
+  }
   const max = out[0]?.sc || 1;
   out.forEach(x => x.n = x.sc / max);
   return out;
@@ -122,7 +147,7 @@ function hl(text, ts) {
 let current = [], lastSearch = null;
 function card(x, ts, i) {
   const r = x.it, k = r.kind, n = `#${i} `;
-  const bar = `<div class="score"><i style="width:${Math.max(4, Math.round(x.n * 100))}%"></i><span>相關度 ${x.sc.toFixed(1)}</span></div>`;
+  const bar = `<div class="score"><i style="width:${Math.max(4, Math.round(x.n * 100))}%"></i><span>${qvec ? `RRF ${(x.sc * 1000).toFixed(1)}｜BM25 ${(x.bm || 0).toFixed(1)}｜語意 ${(x.cs || 0).toFixed(2)}` : `相關度 ${x.sc.toFixed(1)}`}</span></div>`;
   if (k === "chunks") return `<article class="rule" style="--c:${COLORS[r.v]}">
     <span class="tag c" style="--c:${COLORS[r.v]}">${n}${esc(V[r.v].name)}</span><span class="tag">官方全文｜${esc(r.doc)}</span>${bar}
     <div style="margin-top:8px;font-size:15px;line-height:1.6;white-space:pre-line">${hl(r.t, ts)}</div>
@@ -146,11 +171,12 @@ function baseSteps() {
   return [
     ["問題", esc(q || "（沒有輸入，列出篩選條件內的資料）")],
     ["擴充關鍵字", `${kw || "無"}${rewriteNote ? `<br><span class="note">${esc(rewriteNote)}</span>` : ""}${S.vHint ? `<br><span class="note">偵測到會議：${esc(V[S.vHint].name)}，相關資料加權</span>` : ""}`],
-    ["BM25 檢索", `${esc(S.counts.join("、"))}，取前 ${current.length} 筆`],
+    [qvec ? "混合檢索" : "BM25 檢索", `${qvec ? "BM25 + 向量相似度，用 RRF 合併；" : ""}${esc(S.counts.join("、"))}，取前 ${current.length} 筆`],
   ];
 }
-function run() {
+async function run() {
   const q = $("q").value.trim();
+  qvec = ($("sem").checked && EMB && q) ? await embedQuery(q) : null;
   lastSearch = search(q, $("venue").value, $("sec").value);
   const list = lastSearch.res.slice(0, 10);
   current = list.map(x => x.it);
@@ -170,6 +196,14 @@ function sync() {
 document.addEventListener("ai-change", sync);
 $("f").onsubmit = e => { e.preventDefault(); extraTerms = []; rewriteNote = ""; run(); };
 $("corpus").onchange = run;
+$("sem").onchange = async () => {
+  if ($("sem").checked && !EMB) {
+    $("sem").disabled = true;
+    try { await loadSemantic(); } catch (e) { $("semNote").textContent = "語意檢索載入失敗：" + e.message; $("sem").checked = false; }
+    $("sem").disabled = false;
+  }
+  run();
+};
 
 // 檢索前改寫：請 AI 把問題變成英文關鍵字（官方全文是英文）
 $("rewriteBtn").onclick = async () => {

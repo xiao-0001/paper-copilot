@@ -19,9 +19,9 @@ for f in sorted(src.glob("*.json"), key=lambda p: json.loads(p.read_text())["ord
             rules.append({"v": v["id"], "s": key, "first": i == 0, "zh": fact["zh"], "quote": fact["quote"],
                           "url": urls.get(fact["file"], "")})
 # 官方文件全文切段（RAG 用）：800 字元左右一段，重疊 150，盡量在段落邊界切
-PREFIX = {"acl": "acl-arr", "arr": "acl-arr", "cvpr": "cvpr", "emnlp": "emnlp", "iclr": "iclr", "icml": "icml", "neurips": "neurips"}
+PREFIX = {"acl": "acl-arr", "arr": "acl-arr", "cvpr": "cvpr", "emnlp": "emnlp", "iclr": "iclr", "icml": "icml", "neurips": "neurips", "aaai": "aaai", "iccv": "iccv", "eccv": "eccv"}
 chunks, docs = [], []
-for f in sorted((src.parent.parent / "sources").glob("*.txt")):
+for f in sorted((src.parent.parent / "sources").glob("*.txt")) + sorted(Path("docs").glob("*.txt")):
     lines = f.read_text(encoding="utf-8").splitlines()
     title = lines[0].replace("文件：", "").replace("_", " ")
     url = lines[1].replace("來源：", "").split("（")[0].strip()

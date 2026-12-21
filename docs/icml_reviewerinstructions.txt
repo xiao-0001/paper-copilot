@@ -1,0 +1,532 @@
+文件：ICML 2026 審稿人須知
+來源：https://icml.cc/Conferences/2026/ReviewerInstructions（2026/12/21 擷取）
+
+Reviewer Instructions 2026
+
+# ICML 2026 Reviewer Instructions
+
+Thank you for serving as a reviewer for ICML 2026! The commitment and time investment of the program committee are essential to the success of ICML, and we are deeply grateful for your effort.
+
+- Key Information
+
+- Reviewing Principles, Tips, and Best Practices
+
+- Reviewer Form Instructions:
+
+- Main Track Reviewer Form Instructions
+
+- Position Track Reviewer Form Instructions
+
+- Details of the Reviewing Process
+
+# Key Information
+
+## Important Contacts
+
+- The area chair (AC) assigned to a paper should be your first point of contact for that paper. You can contact the AC by leaving a comment in OpenReview with the AC as a reader. Senior area chairs (SACs) and program chairs (PCs) will also be listed as readers, but will not be notified.
+
+- If you encounter a situation that you are unable to resolve with your AC, please contact the program chairs. Please refrain from writing to the program chairs at their own email addresses.
+
+## Responsibilities of Reviewers
+
+The responsibilities of a reviewer for ICML are as follows:
+
+- Indicate areas of research expertise and “bid” on submissions to review.
+
+- Check reviewing assignments and notify the overseeing area chair of any problems (e.g., conflicts of interest).
+
+- Carefully review the correctness and merits of the assigned submissions.
+
+- Follow their assigned actual policy for LLM use in reviewing, displayed on their Reviewer Console.
+
+- Read and acknowledge the Authors’ Responses.
+
+- Actively participate in discussions. There are three rounds in the author-reviewer discussion (rebuttal, reviewer follow-up, author follow-up), each limited to 5000 characters.
+
+## Important Dates
+
+Here is a tentative timeline of the reviewing process. All deadlines are midnight AOE:
+
+- Bidding period: January 27 - February 2, 2026
+
+- Full paper submission deadline: January 28, 2026
+
+- Submission assignment period: January 29 - February 11, 2026
+
+- Reviewing period: February 12 - March 12, 2026
+
+- Deadline for reviews: March 12, 2026
+
+- Reviewer-Author discussion period: March 24 - April 7, 2026
+
+- Deadline to acknowledge authors’ response: April 3, 2026
+
+- Reviewer-AC discussion period: March 31 - April 12, 2026
+
+- Author notification: April 30, 2026
+
+## Ethical Conduct of Peer Review:
+
+Members of the program committee, including reviewers, are expected to follow Peer Review Ethics 2026. In particular:
+
+- All information related to submitted manuscripts (along with reviews and discussion) is confidential. Do not use ideas, code, or results from submissions in your own work until they become publicly available. Do not talk about or share submissions with anyone without prior approval from the program chairs. Code submitted for review cannot be distributed or used for any other purpose.
+
+- Any form of collusion, whether explicit or tacit (e.g., an arrangement between authors and reviewers, ACs, or SACs to obtain favorable reviews), is forbidden.
+
+If you believe someone may be engaging in unethical conduct, please notify ICML via the Ethics Violation Reporting form. All suspected unethical conduct will be investigated by the program chairs, the integrity chair, or the ICML Oversight Committee. Individuals found violating the rules may face sanctions and/or have their submissions rejected (see Peer Review Ethics 2026).
+
+## Generative AI Considerations:
+
+- Reviewers must follow their assigned actual policy for LLM use in reviewing, displayed on their Reviewer Console. (For details, see the Policy for LLM use in reviewing).
+
+- Authors are allowed to use generative AI tools such as LLMs to assist in writing or research, but they remain responsible for all content in their paper, including any AI-generated content that might be construed as plagiarism or scientific misconduct. The latter includes submission of low-quality AI-generated content (AI slop). If you suspect this is the case, please report it via the Ethics Violation Reporting form.
+
+- Prompt injection by authors is forbidden. ICML integrity chairs and program chairs will use prompt-injection detectors to ensure compliance. However, if you suspect anything, please report it via the Ethics Violation Reporting form and review the rest of the paper as normal.
+
+(Update 2/14/2026): While prompt injection by authors is disallowed, we will not penalize papers with prompts that merely seek to detect the use of LLMs by reviewers.
+
+# Reviewing Principles, Tips, and Best Practices
+
+(Adapted from the ICML 2022 Reviewer Tutorial.)
+
+"Review the papers of others as you would wish your own to be reviewed."
+
+– Mihir Bellare, IACR Distinguished Lecture: Caught in Between Theory and Practice
+
+## Guiding Principles and Professionalism
+
+The guiding principle for reviewing is that reviewing should create value for:
+
+- the authors, by giving them actionable feedback to potentially improve their papers.
+
+- the community, by helping authors improve their papers and helping with the decisions to publish papers that advance our field.
+
+A critical aspect of this is the professional conduct of all ICML reviewers. Reviewers are expected to be polite, respectful, and overall professional in their conduct during the whole process. Unprofessional reviews can harm the community in multiple ways: frustration for authors (particularly students) who may slow down in their research, drop out of the field, and/or end up reviewing unprofessionally themselves as a result; loss of promising ideas that could advance the community; resubmission of very similar versions of the paper due to lack of constructive feedback; and so on.
+
+## Best Practices
+
+- Be thoughtful. The paper you are reviewing may have been written by a first-year graduate student who is submitting to a conference for the first time, and you don't want to crush their spirits.
+
+- Be fair. Do not let personal feelings affect your review.
+
+- Be useful. A good review is useful to all parties involved: authors, other reviewers, and AC/SACs. Try to keep your feedback constructive when possible.
+
+- Be specific. Do not make vague statements in your review, as they are unfairly difficult for authors to address.
+
+- Be flexible. The authors may address some points you raised in your review during the discussion period. Make an effort to update your understanding of the paper when new information is presented, and revise your review to reflect this.
+
+- Be timely. Please respect the deadlines and respond promptly during the discussion. If you cannot complete your review on time, please let the AC know as soon as possible.
+
+- Please avoid biasing your review according to discriminatory criteria not having to do with scientific content or clarity. Please avoid wording that may be perceived as rude or offensive.
+
+- If someone pressures you into providing a positive or negative review for a submission, please notify program chairs right away.
+
+- If you notice unethical or suspect behavior, please report it via the Ethics Violation Reporting form.
+
+(Best practices are adopted from NeurIPS 2025 reviewer guidelines)
+
+## Tips for Reviewing
+
+Before starting to review a paper, (re-)read the Review Form, and think about the aspects of the paper that need to be evaluated.
+
+Read the paper carefully, critically, and with empathy. As you read, keep in mind that you will need to provide an evaluation of the paper via the Review Form, so it will likely help to take notes for yourself (e.g., highlight the main contributions, mark sections you will need to re-read or check more carefully in a subsequent pass).
+
+After reading the paper, think carefully about whether the paper has properly substantiated the claimed contributions. This may involve verifying proofs, checking whether hypotheses are actually tested by the experiments, checking whether empirical claims do indeed follow from empirical results, etc. This is often the most time-consuming part of the reviewing process. Good judgment is needed to determine the severity of any issues that you identify. It is helpful to point out minor issues that are easily fixed, but it is more important to focus on major issues that are critical to the main contributions.
+
+Consider whether the paper places the research presented into the context of current research. Assessments about a paper’s “originality” and “significance” often crucially depend on how the paper compares to prior works, and thus, such prior works should be cited and discussed in the paper.
+
+Note that in many cases, it is difficult and often unnecessary to cite all related prior works. If some relevant prior works are missed, then think about whether or not including them would change the conclusions of the paper. Some omissions may be considered minor issues that are easily fixed.
+
+Please give constructive comments and suggestions to the authors to help them potentially improve their paper. In particular, any comments about strengths and weaknesses must be substantiated.
+
+## Other Resources
+
+Please see the ICML 2022 Reviewer Tutorial and Peer Reviewer Guidelines, Memefied for more tips, suggestions, and resources.
+
+# Main Track Reviewer Form Instructions
+
+You will be asked on the review form to answer several questions for each paper. Below, we provide guidance on what to consider when answering these questions. Please keep in mind that after decisions have been made, reviews and meta-reviews of accepted papers and opted-in rejected papers will be made public. Reviews should therefore be constructive, professional, and respectful.
+
+Summary
+
+Briefly summarize the paper and its contributions. This is not the place to critique the paper; the authors should generally agree with a well-written summary. This is also not the place to paste the abstract; please provide the summary in your own understanding after reading.
+
+Strengths and Weaknesses
+
+Please provide a thorough assessment of the strengths and weaknesses of the paper, touching on each of the following dimensions: soundness, presentation, significance, and originality. We encourage you to be open-minded about the potential strengths and broad definitions of significance and originality. For example, originality may arise from creative combinations of existing ideas, application to a real-world use case, or removing restrictive assumptions from prior theoretical results. We provide detailed guidelines below on each dimension:
+
+- Soundness: Is the submission technically sound? Are claims well supported (e.g., by theoretical analysis or experimental results)? Are the methods used appropriate? If the paper includes theoretical results, are the proofs correct and based on reasonable assumptions? If the paper includes empirical results, are the experiments well-designed? Are the authors careful and honest about evaluating both the strengths and weaknesses of their work?
+
+Note: Soundness is distinct from impact. A paper can be technically sound—meaning correct, rigorous, and methodologically appropriate—even if its contributions are modest or incremental. Conversely, a paper proposing a high-impact idea must still meet the same bar for technical soundness. Reviewers should assess these dimensions separately.
+
+- Presentation: Is the submission clearly written and well structured? (If not, please make constructive suggestions for improving its clarity.) Is the overall narrative easy to follow? Does the work properly position itself in the context of prior/concurrent literature and clearly discuss how it differs? (Note that a superbly written paper provides enough information for an expert reader to reproduce its results.)
+
+- Significance: Does the paper address an important or relevant problem? Does it advance understanding, capabilities, or practice in machine learning? Could it influence future research or applications (e.g., other researchers or practitioners are likely to use the ideas or build on them)? Is the scope of impact broad or specialized, and is that appropriate for the contribution? Even if the improvements are modest or domain-specific, could they unlock new directions or provide practical utility?
+
+- Originality: Does the work provide new insights, deepen understanding, or highlight important properties of existing methods? Does the work introduce new tasks, methods, theory, data, or perspectives that advance the field in some dimensions? Does this work offer a novel combination of existing techniques, and is the reasoning behind this combination well-articulated? Are the contributions clearly distinguished from closely related literature, and is the novelty well justified? As the questions above indicates, originality does not necessarily require introducing an entirely new method. Rather, a work that provides novel insights by evaluating existing methods, or demonstrates improved understanding is also equally valuable.
+
+Soundness
+
+Based on what you discussed in “Strengths and Weaknesses”, please rate the paper on the following scale to indicate the soundness of the technical claims, experimental and research methodology, and whether the central claims of the paper are adequately supported with evidence. If you select “fair” or “poor” (indicating that the paper falls short of the standard), ensure that “Strengths and Weaknesses” include a clear justification of your rating.
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Presentation
+
+Based on what you discussed in “Strengths and Weaknesses”, please rate the paper on the following scale to indicate the quality of the presentation. This should take into account the writing style and clarity, as well as contextualization relative to prior work. If you select “fair” or “poor” (indicating that the paper falls short of the standard), ensure that “Strengths and Weaknesses” include a clear justification of your rating.
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Significance
+
+Based on what you discussed in “Strengths and Weaknesses”, please rate the paper on the following scale to indicate the significance of the overall contribution this paper makes to the research area being studied. If you select “fair” or “poor” (indicating that the paper falls short of the standard), ensure that “Strengths and Weaknesses” include a clear justification of your rating.
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Originality
+
+Based on what you discussed in “Strengths and Weaknesses”, please rate the paper on the following scale to indicate its originality. If you select “fair” or “poor” (indicating that the paper falls short of the standard), ensure that “Strengths and Weaknesses” include a clear justification of your rating.
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Key Questions for Authors
+
+If you have any important questions for the authors, please carefully formulate them here (ideally around 3-5). Please reserve your questions for cases where the response would likely change your evaluation of the paper, clarify a point in the paper that you found confusing, or address a critical limitation you identified. Please number your questions so authors can easily refer to them in the response, and explain how possible responses would change your evaluation of the paper.
+
+Limitations
+
+Have the authors adequately discussed the limitations and potential negative societal impact of their work? If so, simply enter “yes”; if not, please include constructive suggestions for improvement. Authors should be rewarded rather than punished for being up front about the limitations of their work and any potential negative societal impact.
+
+Overall Recommendation
+
+Please provide an overall recommendation for this submission. Choices:
+
+- 6: Strong Accept: Technically flawless paper with exceptional impact on one or more areas of AI, with strong evaluation, reproducibility, and resources, and no unaddressed ethical considerations.
+
+- 5: Accept: Technically solid paper, with high impact on at least one sub-area of AI or moderate-to-high impact on more than one area of AI, with good-to-excellent evaluation, resources, reproducibility, and no unaddressed ethical considerations.
+
+- 4: Weak accept: Technically solid paper that advances at least one sub-area of AI, with a contribution that others are likely to build on, but with some weaknesses that limit its impact (e.g., limited evaluation). Please use sparingly.
+
+- 3: Weak reject: A paper with clear merits, but also some weaknesses, which overall outweigh the merits. Papers in this category require revisions before they can be meaningfully built upon by others. Please use sparingly.
+
+- 2: Reject: For instance, a paper with technical flaws, weak evaluation, inadequate reproducibility, incompletely addressed ethical considerations, or writing so poor that it is not possible to understand its key claims.
+
+- 1: Strong Reject: For instance, a paper with well-known results, unaddressed ethical considerations, or a poorly written paper where it is impossible to tell what the nature of its contribution is.
+
+Confidence
+
+Please provide a "confidence score" for your assessment of this submission to indicate how confident you are in your evaluation. Choices:
+
+- 5: You are absolutely certain about your assessment. You are very familiar with the related work and checked the math/other details carefully.
+
+- 4: You are confident in your assessment, but not absolutely certain. It is unlikely, but not impossible, that you did not understand some parts of the submission or that you are unfamiliar with some pieces of related work.
+
+- 3: You are fairly confident in your assessment. It is possible that you did not understand some parts of the submission or that you are unfamiliar with some pieces of related work. Math/other details were not carefully checked.
+
+- 2: You are willing to defend your assessment, but it is quite likely that you did not understand the central parts of the submission or that you are unfamiliar with some pieces of related work. Math/other details were not carefully checked.
+
+- 1: Your assessment is an educated guess. The submission is not in your area, or the submission was difficult to understand. Math/other details were not carefully checked.
+
+Ethical Concerns
+
+- If you believe there are ethical issues with this paper, please flag the paper for an ethics review. For guidance on when this is appropriate, please review the ICML research ethics guidelines.
+
+- If you flagged this paper for ethics review, what area of expertise would it be most useful for the ethics reviewer to have? Please click all that apply:
+
+- Discrimination / Bias / Fairness Concerns
+
+- Inappropriate Potential Applications & Impact (e.g., human rights concerns)
+
+- Responsible Research Practice (e.g., IRB, documentation, research ethics)
+
+- Privacy and Security (e.g., personally identifiable information)
+
+- Legal Compliance (e.g., EU AI Act, GDPR, copyright, terms of use)
+
+- Research Integrity Issues (e.g., plagiarism)
+
+- Other
+
+- If you flagged this paper for an ethics review, please explain your concerns in detail.
+
+Compliance with LLM Reviewing Policy
+
+Please affirm the following:
+
+While writing reviews, I have fully complied with the ICML 2026 policy for LLM use in reviewing. I confirm that I have strictly followed the actual policy assigned to me, as displayed on my Reviewer Console. I understand that any deviation from this assigned policy constitutes a violation of the conference's academic integrity guidelines and can lead to desk rejection of my own submissions.
+
+Code of Conduct Acknowledgement
+
+Please affirm the following:
+
+- While performing my duties as a reviewer (including writing reviews and participating in discussions), I have and will continue to abide by the ICML code of conduct.
+
+Final Justification (Post-Rebuttal)
+
+Please explain your final recommendation, taking into account both the paper and the authors’ rebuttal. Summarize how you weighed the strengths and weaknesses across dimensions such as soundness, originality, significance, and clarity. Importantly, please indicate whether the rebuttal addressed your main concerns, changed your evaluation, or reinforced your prior assessment. This justification is shared with the authors, AC, SAC, and PCs, so ensure it is constructive, respectful, and clearly communicates your final position.
+
+# Position Paper Reviewer Form Instructions
+
+## General tips from CFP
+
+Helpful tips on writing position papers:
+
+- Make sure the Title states the position.
+
+- These hypothetical paper titles do state a position:
+
+- "Position: Quantum Atelic Learning Methods Should Employ Psychic Insights"
+
+- "Position: Stop Research on Psychic Properties of Machine Learning"
+
+- while these versions do not:
+
+- "Position: Psychic Quantum Atelic Learning"
+
+- "Position: A Perspective on Psychic Quantum Atelic Learning"
+
+- The Abstract should identify the paper as a position paper and briefly state the position (e.g., “This position paper argues that <statement of the position>.”)
+
+- The Introduction should state the position, using bold text.
+
+- We encourage the inclusion of a "Call to Action" section that identifies plausible steps to realizing the aims of the stated position. By the end of the paper the reader should know what steps should be taken by whom to bring about these desired outcomes.
+
+- Papers that describe technical research without advocating a real position (e.g. “everyone should use my new and better learning algorithm”) are not responsive to this call and should instead be submitted to the main paper track.
+
+## Form instructions
+
+Position
+
+- Does the paper clearly state a position on a machine learning topic (policy, implementation, deployment, monitoring, etc.)? Examples include (but are not limited to) an argument in favor of or against a particular research priority (not a particular algorithm or solution), a call to action, a value statement, a policy proposal, or a recommendation for changes to how we conduct and evaluate research.
+
+- If the paper describes new research without advocating a position, select No.
+
+Position In Title
+
+- Does the paper’s title state the position? Can a reader understand the paper’s position from the title alone? If the title consists of a topic or concept without a position about it (e.g., "Position: Psychic Quantum Atelic Learning", "Position: Directions in Hypertrophic Learning"), select No. For an example like "Position: Psychic Quantum Atelic Learning is a Waste of GPUs", select Yes.
+
+Alternative Views Section
+
+- Does the paper contain an “Alternative Views” section? The section is mandatory. It must be in the main body of the paper (not an appendix) that describes and addresses one or more credible (not strawman) positions that are opposed to the paper’s position.
+
+Paper Summary
+
+- Briefly summarize the paper, its contributions, and the position it advocates (if present). This summary should not be used to critique the paper. A well-written summary should not be disputed by the authors of the paper or other readers.
+
+Strengths and Weaknesses
+
+- Please provide a thorough assessment of the strengths and weaknesses of the paper, focusing on the stated position. Is it well supported with reasoning and/or evidence? Is the topic of relevance and importance to the ICML community? Is it likely to inspire discussion? Is it clearly argued? Does it cite related work and events appropriately? Suggestions for improvement are welcome.
+
+- (Do not comment on whether you agree with the paper’s position.)
+
+- If the paper does not state a position, please note that here, along with suggestions for improvement, rather than leaving this field blank.
+
+- You can incorporate Markdown and LaTeX into your review. See https://openreview.net/faq
+
+Support
+
+Please rate the paper on the following scale to indicate how well it supports its position with clear reasoning and evidence where appropriate.
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Significance
+
+Please rate the paper on the following scale to indicate how well it demonstrates that the position is important, in terms of scope, impact, timeliness, risks, benefits, etc.
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Discussion Potential
+
+Please rate the paper on the following scale to indicate its potential to inspire constructive, useful discussion within the ICML community. The reviewer need not agree with the stated position.
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Argument Clarity
+
+Please rate the paper on the following scale to indicate the paper’s clarity of presentation (including writing style).
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Related Work
+
+Please rate the paper on the following scale to indicate the degree to which it includes a discussion of (and citations to) literature and events relevant to the stated position.
+
+- 4: excellent
+
+- 3: good
+
+- 2: fair
+
+- 1: poor
+
+Questions
+
+Please articulate any important questions for the authors. Reserve your questions for cases where the response would likely change your opinion, clarify a confusion, or address a critical limitation you identified. This can be very important for a productive rebuttal and discussion phase with the authors. Please number your questions for ease of response.
+
+Ethics Flag
+
+If you believe there are ethical issues with this paper, please flag the paper for an ethics review. For guidance on when this is appropriate, please review the ethics guidelines (https://icml.cc/Conferences/2026/ResearchEthics).
+
+- Yes
+
+- No
+
+Ethics Review Area
+
+If you flagged this paper for ethics review, what area of expertise would it be most useful for the ethics reviewer to have? Please click all that apply.
+
+- Discrimination / Bias / Fairness Concerns
+
+- Inappropriate Potential Applications & Impact (e.g., human rights concerns)
+
+- Privacy and Security (e.g., personally identifiable information)
+
+- Legal Compliance (e.g., EU AI Act, GDPR, copyright, terms of use)
+
+- Research Integrity Issues (e.g., plagiarism, collusion rings, etc.)
+
+- Responsible Research Practice (e.g., IRB, documentation, research ethics)
+
+- Other Expertise
+
+Ethical Review Concerns
+
+If you flagged this paper for an ethics review, please explain your concerns in detail. (And if you selected "Other expertise" above, please specify.)
+
+Rating
+
+Choose an overall recommendation for this paper.
+
+- 6: Strong Accept
+
+- 5: Accept
+
+- 4: Borderline accept. Please use sparingly.
+
+- 3: Borderline reject. Please use sparingly.
+
+- 2: Reject
+
+- 1: Strong Reject
+
+Confidence
+
+Please indicate how confident you are in your evaluation.
+
+- 5: You are absolutely certain about your assessment. You are very familiar with the related work and checked the other details carefully.
+
+- 4: You are confident in your assessment, but not absolutely certain. It is unlikely, but not impossible, that you did not understand some parts of the submission or that you are unfamiliar with some pieces of related work.
+
+- 3: You are fairly confident in your assessment. It is possible that you did not understand some parts of the submission or that you are unfamiliar with some pieces of related work. Other details were not carefully checked.
+
+- 2: You are willing to defend your assessment, but it is quite likely that you did not understand the central parts of the submission or that you are unfamiliar with some pieces of related work. Other details were not carefully checked.
+
+- 1: Your assessment is an educated guess. The submission is not in your area or the submission was difficult to understand. Other details were not carefully checked.
+
+Compliance with LLM Reviewing Policy A (Conservative).
+
+Please affirm the following:
+
+- While writing reviews, I have fully complied with the ICML 2026 Policy A (Conservative) for LLM use in reviewing. That is, any use of LLMs for reviewing is strictly prohibited for the position paper track. I confirm that I have strictly followed Policy A. I understand that any deviation from Policy A constitutes a violation of the conference's academic integrity guidelines and can lead to desk rejection of my own submissions.
+
+Code of Conduct Acknowledgment
+
+Please affirm the following:
+
+- While performing my duties as a reviewer (including writing reviews and participating in discussions), I have and will continue to abide by the ICML code of conduct (https://icml.cc/Conferences/2026/CodeOfConduct).
+
+Final Justification (Post-Rebuttal)
+
+Please explain your final recommendation, taking into account both the paper and the authors’ rebuttal. Summarize how you weighed the strengths and weaknesses across review dimensions. Importantly, please indicate whether the rebuttal addressed your main concerns, changed your evaluation, or reinforced your prior assessment. This justification is shared with the authors, AC, and PCs, so ensure it is constructive, respectful, and clearly communicates your final position.
+
+# Details of the Reviewing Process
+
+## Bidding
+
+During the bidding period, reviewers will indicate “bids” on (abstracts of) submissions they are interested in (and qualified for) reviewing. This process is done within OpenReview. These bids will be used, in part, to help with the assignment of submissions to reviewers.
+
+## Reviewing
+
+Once the assignments are finalized, reviewers should read the assigned submissions carefully, critically, and with empathy. Reviewers are encouraged (but not required) to read any Supplementary Material provided alongside their assigned submissions. Reviews should be provided in OpenReview by completing the items in the review form. All reviews must be submitted by the stated deadline.
+
+New this year: During registration, reviewers for the main track declare their preference between two LLM policies: a conservative one (no LLMs) and a permissive one (LLMs allowed to help understand paper and polish reviews). Once papers are assigned to reviewers, each reviewer is explicitly told which policy to follow on all of their assigned papers (some reviewers who prefer the permissive policy might still be asked to follow the conservative one). Any deviation from their assigned policy (shown on their Reviewer Console) constitutes a violation of peer-review ethics, and may result in the desk rejection of their own submissions. For full details, see ICML 2026 Policy for LLM use in reviewing. Note that all reviewing for the Position Paper Track must adhere to the conservative (no LLM) policy.
+
+## Authors’ Responses
+
+After the reviewing deadline, authors are given the opportunity to respond to the initial reviews. They are encouraged to briefly clarify points, explain misunderstandings, etc. They are not expected to respond to every individual point in the reviews.
+
+After authors’ responses are posted, reviewers may engage in one round of additional discussion with the authors to follow up on any remaining questions or concerns.
+
+Reviewers are expected to read and acknowledge the authors’ responses (including appropriately updating their reviews and checking an appropriate box), and enter the final justification by the stated deadline.
+
+## AC-Reviewer Discussions
+
+Reviewers are encouraged to discuss the paper with each other by posting and responding to notes on OpenReview (visible only to reviewers/ACs). This is especially important if there are important contradictions between reviews, or if any important aspects of the paper remain unclear to a reviewer. There is no need to wait for the ACs to initiate these discussions.
+
+Discussions will not be visible to authors, so reviewers are encouraged to appropriately update their reviews after discussions for the benefit of the authors.
+
+## Visibility
+
+Reviews and the discussion between reviewers and authors for all accepted papers will be made public on OpenReview after the reviewing period. Authors of rejected papers may also opt-in to this public release (and instructions for doing so will be made available later).
+
+The identities of the reviewers will be kept hidden from each other. They will be visible only to ACs, SACs, and program chairs.
+
+## Concurrent Works
+
+Authors are not required (but still welcome) to discuss works that have been made public less than two months before the full-paper submission deadline. Such recent papers should be considered as concurrent and simultaneous. Good judgment is necessary to decide whether a paper that has not yet been peer-reviewed should be discussed. The guideline is to follow the best practices of the specific subfield; the area chair can help in each case with these.
+
+## Useful Links
+
+- ICML 2026 Call for Papers
+
+- ICML 2026 Peer Review FAQ
+
+- ICML 2026 Policy for LLM Use in Reviewing
